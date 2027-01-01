@@ -184,9 +184,9 @@ body:not(.bedside) #transport{bottom:5px}
 <section class="desk">
 <div class="touchhead"><div class="eyebrow">Examination</div>
 <div class="voiceControls"><select id="voiceMode" hidden aria-label="Narrator" title="Choose recorded guidance or a verbatim device reading"><option value="guide">Voice guide</option><option value="reader">Read captions</option></select>
-<button id="voiceToggle" aria-pressed="false" aria-label="Exam narration" title="Hear recorded guidance during the examination">
+<button id="voiceToggle" aria-pressed="true" aria-label="Exam narration" title="Hear recorded guidance during the examination">
 <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="sound" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="muted" d="m16 10 5 5m-5 0 5-5"/></svg>
-<span id="voiceLabel">Narration off</span></button></div></div>
+<span id="voiceLabel">Narration on</span></button></div></div>
 <div id="voiceNotice" role="status"></div>
 <div id="steps" aria-label="Examination step"></div>
 <div id="tonejump" hidden><button data-seek="0">Scarf</button><button data-seek="5">Popliteal</button><button data-seek="10">Heel to ear</button></div>
@@ -577,12 +577,12 @@ function render(){
  $('quizReview').hidden=!check;
  if(check){$('quizReview').disabled=check.disabled;$('quizReview').textContent=check.disabled?KEYS.filter(k=>quiz.pick[k]).length+' / 9 scored':check.textContent}
  narrCase();renderSteps()}
-function startQuiz(){allow=new Set();pending=null;notes=[];quiz={order:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5),i:0,pick:{},checked:false,right:0,done:0};setStep('observe');render()}
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i==-2)return startQuiz();quiz=null;pi=i;notes=[];allow=new Set();pending=null;S=JSON.parse(JSON.stringify(PRESET[i].s));setStep('observe');render()};
+function startQuiz(){NARR.exam='';allow=new Set();pending=null;notes=[];quiz={order:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5),i:0,pick:{},checked:false,right:0,done:0};setStep('observe');render()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i==-2)return startQuiz();NARR.exam='';quiz=null;pi=i;notes=[];allow=new Set();pending=null;S=JSON.parse(JSON.stringify(PRESET[i].s));setStep('observe');render()};
 $('mildOptions').onclick=e=>{
  const variant=e.target.closest('button')?.dataset.mild;
  if(!variant||quiz||pi!==1)return;
- const next=clone(PRESET[1].s);
+ NARR.exam='';const next=clone(PRESET[1].s);
  if(variant==='irrit')next.v.loc='irrit';
  if(variant==='quiet')next.quietAlert=true;
  S=next;
@@ -1460,7 +1460,7 @@ const guideTimes={"stage0":[0.16,4.02],"stage1":[4.5,4.5],"stage2":[9.32,4.56],"
 const AudioEngine=window.AudioContext||window.webkitAudioContext;
 let speaker=null;
 try{if(typeof window.SpeechSynthesisUtterance==='function')speaker=window.speechSynthesis}catch{}
-const NARR={on:false,mode:AudioEngine?'guide':'reader',exam:'',said:new Set(),queue:[],active:null,timer:0,finished:false};
+const NARR={on:!!(AudioEngine||speaker),waiting:false,mode:AudioEngine?'guide':'reader',exam:'',said:new Set(),queue:[],active:null,timer:0,finished:false};
 const player={ctx:null,loading:null};
 function narrVoice(){let v=[];try{v=speaker.getVoices().filter(x=>/^en/i.test(x.lang))}catch(e){}
  for(const r of [/natural/i,/neural/i,/Google UK English Female/i,/Google US English/i,/Samantha|Serena|Daniel|Karen|Moira/i,/Microsoft (Sonia|Libby|Aria|Jenny|Ryan|Guy)/i,/en[-_]GB/i]){const f=v.find(x=>r.test(x.name)||r.test(x.lang)&&r.source.startsWith('en'));if(f)return f}
@@ -1501,16 +1501,73 @@ function narrReset(){
 function voiceFailed(){
  const fallback=NARR.mode==='guide'&&speaker;
  if(NARR.mode==='guide'){player.loading=null;}
- NARR.on=false;narrReset();
+ NARR.on=false;NARR.waiting=false;narrReset();
  if(fallback)NARR.mode='reader';
  voiceControl();
  $('voiceNotice').textContent=fallback?'The guide could not play. Turn narration on to use the device reader.':'Narration stopped. Check your audio settings and try again. The exam will continue.'
 }
-function loadGuide(){
+// A phone may suspend Web Audio until the first user gesture. Do not
+// start clip timers or hold the exam clock while playback is blocked.
+function waitForVoice(waiting){
+ NARR.waiting=waiting;
+ $('voiceNotice').textContent=waiting?'Tap the exam to start narration.':''
+}
+function guideContext(){
  if(!player.ctx||player.ctx.state==='closed'){
   try{player.ctx=new AudioEngine({sampleRate:24000})}catch{player.ctx=new AudioEngine()}
+  const ctx=player.ctx;
+  ctx.onstatechange=()=>{
+   if(ctx!==player.ctx||!NARR.on||NARR.mode!=='guide')return;
+   if(ctx.state==='running'){
+    waitForVoice(false);speakNext()
+   }else{
+    // Tone continues while audio is interrupted. Cue the current maneuver on return.
+    if(step==='tone'&&!document.hidden&&!frozen)narrReset();else stopVoice(true);
+    waitForVoice(true)
+   }
+  }
  }
- const ctx=player.ctx;
+ return player.ctx
+}
+function prepareVoice(gesture){
+ if(!NARR.on)return;
+ if(NARR.mode==='reader'){
+  waitForVoice(!gesture);
+  if(gesture)speakNext();
+  return
+ }
+ try{
+  const ctx=guideContext();
+  waitForVoice(ctx.state!=='running');
+  if(NARR.waiting){
+   ctx.resume().then(()=>{
+    if(ctx===player.ctx&&NARR.on&&NARR.mode==='guide'&&ctx.state==='running'){
+     waitForVoice(false);speakNext()
+    }
+   }).catch(()=>{if(ctx===player.ctx&&NARR.on&&NARR.mode==='guide'&&ctx.state!=='running')waitForVoice(true)})
+  }else speakNext()
+ }catch{
+  if(gesture)voiceFailed();else waitForVoice(true)
+ }
+}
+function unlockVoice(event){
+ if(!NARR.on||!NARR.waiting||event.target.closest?.('#voiceToggle,#voiceMode'))return;
+ prepareVoice(true)
+}
+document.addEventListener('click',unlockVoice);
+// On touch screens wait for a real tap, not the end of a scroll.
+// Interactive controls handle the click first so we read the selected case.
+let voiceTap=false;
+document.addEventListener('touchstart',event=>{
+ voiceTap=event.touches.length===1&&!event.target.closest?.('button,select,[role="button"]')
+},{passive:true});
+document.addEventListener('touchmove',()=>{voiceTap=false},{passive:true});
+document.addEventListener('touchend',event=>{if(voiceTap)unlockVoice(event);voiceTap=false},{passive:true});
+document.addEventListener('keydown',event=>{
+ if((event.key==='Enter'||event.key===' ')&&!event.repeat&&!event.ctrlKey&&!event.altKey&&!event.metaKey&&!event.target.closest?.('button,select'))unlockVoice(event)
+});
+function loadGuide(){
+ const ctx=guideContext();
  if(!player.loading){
   const raw=atob(guideAudio),bytes=new Uint8Array(raw.length);
   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
@@ -1549,7 +1606,7 @@ function speakClip(item){
  }).catch(failure)
 }
 function speakNext(){
- if(!NARR.on||NARR.active||frozen||document.hidden||!NARR.queue.length)return;
+ if(!NARR.on||NARR.waiting||NARR.active||frozen||document.hidden||!NARR.queue.length)return;
  try{
   const item=NARR.queue.shift();
   if(item.cue)return speakClip(item);
@@ -1606,7 +1663,7 @@ function narrCase(intro=true){
  else NARR.queue.push($('stg').textContent+'. '+$('sub').textContent)
 }
 function narrTick(tau){
- if(!NARR.on||NARR.finished)return;
+ if(!NARR.on||NARR.waiting||NARR.finished)return;
  if(NARR.mode==='guide'){
   const cues=guideAction(view(),tau),id=cues.join('/');
   if(!NARR.said.has(id)){NARR.said.add(id);queueClips(cues)}
@@ -1617,15 +1674,16 @@ function narrTick(tau){
  speakNext()
 }
 function toggleVoice(on){
- NARR.on=on;NARR.exam='';narrReset();voiceControl();$('voiceNotice').textContent='';
+ NARR.on=on;NARR.exam='';narrReset();voiceControl();waitForVoice(false);
  if(!on)return;
+ prepareVoice(true);
  const tau=((simMs-stepT0)/1000)%PER[step];
  narrCase(step==='observe'&&!touchState&&!auto);
  $('cap').innerHTML=caption(view(),tau);narrTick(tau)
 }
 $('voiceToggle').onclick=()=>toggleVoice(!NARR.on);
 $('voiceMode').onchange=e=>{NARR.mode=e.target.value;toggleVoice(true)};
-voiceControl();
+voiceControl();prepareVoice(false);
 addEventListener('pagehide',()=>stopVoice(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice(true);else speakNext()});
 
@@ -2249,7 +2307,7 @@ function frame(now){
  const t=simMs/1000,dt=t-lastT;lastT=t;const s=view();let el=(simMs-stepT0)/1000;
  // Hold only the elapsed manoeuvre time during long explanations.
  // Keep breathing, the ECG and the bedside clock moving throughout.
- if(NARR.on&&(auto||step==='tone')&&(NARR.active||NARR.queue.length)){
+ if(NARR.on&&!NARR.waiting&&(auto||step==='tone')&&(NARR.active||NARR.queue.length)){
   const before=Math.max(0,el-elapsed*rate/1000);
   const end=step==='tone'?5*(1+Math.floor(before/5)):PER[step];
   if(el>=end){el=end-.002;stepT0=simMs-el*1000}

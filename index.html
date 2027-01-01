@@ -21,6 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </style>
 </head>
 <body class="bedside">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="gloveModels"></defs></svg>
 <main>
 
 <style>
@@ -67,6 +68,7 @@ header p{margin:6px 0 0;color:var(--mute);font-weight:600}
 #vHR{color:#4ade80}#vSP{color:#5cc8ff}#vRR{color:#ffd166}
 </style>
 <style>
+#hP,#hG,#hG2,#hK,#under{filter:drop-shadow(1.4px 2.3px 2.2px #402f2b2d)}
 .stage .desk #stripButton{color:#d5e8eb;background:transparent;border:0;padding:0 1px;font-size:11px;font-weight:500;float:right}
 .stage .desk .mon.expanded{display:block}
 .stage .mon.expanded .traces canvas{height:155px}
@@ -441,32 +443,163 @@ addEventListener('keydown',e=>{if(pending&&e.key=='Escape'){goBack();render()}})
 $('tbl').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList.contains('cell')){e.preventDefault();pickCell(e.target)}};
 
 /* ---------- the newborn rig ---------- */
-// examiner's gloved hand: "point" has one finger extended (tip at 0,0); "grasp" wraps what sits at 0,0
-const hPoint=`<path d="M-3 106Q-3 147-11 270L47 270Q33 153 30 106Z" fill="url(#sleeve)" stroke="#4b84a4" stroke-width=".7"/>
-<path class="gv" d="M-7 104C-8 87-13 81-14 61L-12 48Q-9 43-7 36L-5.8 4C-5.6-3 5.4-3 5.8 4L7 38Q16 36 22 41Q31 39 34 46Q45 47 44 61L40 82C38 92 32 96 33 104L34 119Q14 125-6 119Z"/>
-<path class="gc" d="M-4 17q3 1 8 0M-3 18.6q3 .6 6 0M-4 31q4 1 9 0M-3 33q4 1 7 0M7 38Q6 47 10 57M-6 114q13 5 39 0M-5 117q15 5 37 0M-5 101q8 1 14 6M31 97q-8 2-13 7"/>
-<path class="gv" d="M-10 83Q-23 76-25 55C-25 48-16 46-13 52Q-11 64-4 66Q6 68 10 79"/>
-<path class="gc" d="M-21 62l7-2M-11 78q7-2 11-8M4 88q14 5 22-4"/>
-<path class="gv" d="M8 51Q4 38 12 36C19 34 22 39 22 46L21 54Q18 62 10 57Z"/>
-<path class="gv" d="M20 52Q16 39 24 39C32 37 35 44 34 50Q34 61 26 61Q21 60 20 52Z"/>
-<path class="gv" d="M32 55Q29 45 36 45Q45 45 44 57Q44 68 36 66Q32 65 32 55Z"/>
-<path class="gc" d="M10 47q3-2 9-1M22 50q4-2 9-1M34 56q4-2 8-1M12 51q2-2 6 0M24 54q3-1 6 0M35 60q3-1 6 0"/>
-<path d="M-3.7 6L-4.4 26M-4.4 34L-5.5 40" stroke="white" opacity=".38" fill="none" stroke-width="1.1" stroke-linecap="round"/>`;
-const hGrasp=`<path d="M-14 70h28l12 210h-52z" fill="url(#sleeve)" stroke="#42799b"/><rect class="gv" x="-17" y="48" width="34" height="36" rx="10"/><path class="gc" d="M-16 76h32M-16 80h32"/><rect class="gv" x="-24" y="4" width="48" height="56" rx="15"/><path class="gv" d="M-22 30q-13-8-12-34a6 6 0 0 1 12 0q0 14 7 22z"/>${[-15,-5,5,15].map((x,i)=>`<path class="gv" d="M${x-5.2} 14V${-14+Math.abs(i-1.5)*3}a5.2 5.2 0 0 1 10.4 0V14z"/>`).join('')}<path class="gc" d="M-18 -2h7M-8 -4h7M2 -4h7M12 -2h7"/>`;
-// "hold": a hand that reaches across from the right of the picture and hooks over what sits at 0,0 (the knee):
-// fingers over the far (head) side, a short thumb on the near side, open toward the left, so that the thigh below
-// it, the lower leg coming out of it and the examiner's other hand all stay in view
-const hHold=(()=>{const P=(r,a)=>`${(r*Math.cos(a*Math.PI/180)).toFixed(1)} ${(r*Math.sin(a*Math.PI/180)).toFixed(1)}`,
- // one curled finger: part of a ring, r to its middle and w thick, from angle a0 to a1 (degrees, clockwise on screen)
- curl=(r,w,a0,a1)=>{const o=r+w/2,n=r-w/2,sw=a1>a0?1:0,big=Math.abs(a1-a0)>180?1:0;return `<path class="gv" d="M${P(o,a0)}A${o} ${o} 0 ${big} ${sw} ${P(o,a1)}A${w/2} ${w/2} 0 0 ${sw} ${P(n,a1)}A${n} ${n} 0 ${big} ${1-sw} ${P(n,a0)}A${w/2} ${w/2} 0 0 ${sw} ${P(o,a0)}Z"/>`};
- return `<path d="M88 -14l262 -12v52l-262 -12z" fill="url(#sleeve)" stroke="#42799b"/><rect class="gv" x="64" y="-17" width="36" height="34" rx="10"/><path class="gc" d="M92 -16v32M96 -16v32"/>`+curl(29.5,11,10,-116)+curl(26,11.5,6,-102)+`<rect class="gv" x="15" y="-25" width="58" height="50" rx="17"/>`+curl(22.5,12,2,-90)+curl(22.5,13,12,64)+`<path class="gc" d="M34 -13q6 13 0 26"/>`})();
+// Anatomical glove surfaces are built once in local hand coordinates.
+// The depth at each point is retained for contact beneath the baby's fingers.
+// The index fingertip is (0,0) for the oral and plantar demonstrations.
+const examGloves=new Map();
+function buildGlove(form){
+ const mix=(a,b,u)=>a+(b-a)*u;
+ const S=3,L=-58,T=-37,W=128*S,H=490*S;
+ const z=new Float32Array(W*H).fill(-100),cv=document.createElement('canvas');
+ cv.width=W;cv.height=H;
+ const ctx=cv.getContext('2d'),img=ctx.createImageData(W,H);
+ const point=form==='point',support=form==='support',hook=form==='knee',flat=form==='steady';
+ const center=point?15:0;
+ // Straight digits on approach, flexion at the PIP and DIP joints on
+ // contact. The opposing thumb comes around the side of the limb.
+ const closing=form.startsWith('wrap')?Number(form.slice(4))/6:1;
+ const knuckle=point?55:support?16:flat?23:19;
+ const wrist=knuckle+56;
+ function oval(x,y,h,rx,ry,rz,soft=2){
+  const i0=Math.max(1,Math.floor((x-rx-L)*S)),i1=Math.min(W-2,Math.ceil((x+rx-L)*S));
+  const j0=Math.max(1,Math.floor((y-ry-T)*S)),j1=Math.min(H-2,Math.ceil((y+ry-T)*S));
+  for(let j=j0;j<=j1;j++){
+   const row=1-((T+j/S-y)/ry)**2;
+   for(let i=i0;i<=i1;i++){
+    const u=row-((L+i/S-x)/rx)**2;if(u<=0)continue;
+    const n=j*W+i,d=h+rz*Math.sqrt(u),gap=Math.abs(d-z[n]);
+    z[n]=Math.max(d,z[n])+(gap<soft?(soft-gap)**2/(4*soft):0)
+   }
+  }
+ }
+ // Each digit follows a taper through its metacarpal and phalanges.
+ function tube(nodes,soft=1.1,thickness=.94){
+  for(let i=1;i<nodes.length;i++){
+   const a=nodes[i-1],b=nodes[i],count=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/.94));
+   for(let k=0;k<=count;k++){
+    const u=k/count,r=mix(a[3],b[3],u);
+    oval(mix(a[0],b[0],u),mix(a[1],b[1],u),mix(a[2],b[2],u),r,r,r*thickness,soft)
+   }
+  }
+ }
+ // Elliptical cross-sections span the back of the hand into the wrist.
+ const sections=[[-2,16,2],[2,22,5.2],[11,24,9.7],[24,24.3,11.4],[35,22,11.3],[47,18.7,9.9],
+  [55,17.7,9.3],[61,18,9.5],[71,19.5,10.7],[81,21,12],[86,21.3,12.4],
+  [90,22.5,12.9],[106,23.2,13.1],[135,26.5,15],[194,31.5,17.7],[412,37,19]];
+ const nu=center;
+ for(let j=1;j<sections.length;j++){
+  const a=sections[j-1],b=sections[j];
+  for(let v=a[0];v<b[0];v+=.82){
+   const f=(v-a[0])/(b[0]-a[0]),w=mix(a[1],b[1],f),d=mix(a[2],b[2],f);
+   const m=v>88?.28*Math.sin(.14*v)+.19*Math.sin(.19*v):0;
+   oval(nu+.025*Math.max(v-35,0),knuckle+v,0,w+m,3.9,d+m*.56,.48)
+  }
+ }
+ // Four knuckles lie on a curved line. Only the examining index extends
+ // in the pointing pose. The other digits curl under in a loose cascade.
+ const offsets=[-17.3,-5.4,6.6,17.7],rad=[6.04,6.24,5.87,5.15];
+ for(let j=3;j>=0;j--){
+  const x=nu+offsets[j],y=knuckle+(point?[1,-.9,2,6.7]:[1,-1.3,.9,5.5])[j],r=rad[j],h=(point?[4.2,6.5,5.1,2.6]:[3.3,4,3.4,2.4])[j];
+  tube([[nu+offsets[j]*.72,wrist-6,1.4,r*.91],[x*.87+nu*.13,y+19,4.25,r*1.05],[x,y,h,r*1.13]],3.4,.97);
+  if(point&&j===0){
+   tube([[x,y,3,6.85],[-1.9,43,3.8,6.05],[-1.2,31.9,3.4,6.3],[-.56,27,2.4,5.86],
+    [-.38,15,1.85,5.45],[0,12,1.4,5.65],[0,5.8,.46,5.34],[0,4.73,0,4.78]],1.8);
+  }else if(point){
+   const out=x+[0,-.6,.53,1.1][j],v=y-[0,6.7,4.7,4.2][j];
+   tube([[x,y+3,h,r*1.06],[x,y,h+.14,r*1.105],[out,v+1,-4.2,r*.93],
+         [out-1,v,-12,r*1.01],[out-3,v+12,-17,r*.9],[out-8,v+22,-13,r*.81]],1.4);
+  }else if(hook){
+   const px=[-20,-9,3,16][j],py=[-14,-23,-22,-15][j];
+   tube([[x,y+4,h,r],[x+2,y-9,h+1.1,r*.95],[px+4,py+9,2.8,r],
+    [px,py,1.1,r*.92],[px-4,py-2,-4.1,r*.82]],1.1);
+  }else{
+   const fan=(j-1.5)*(support?1.5:flat?2.6:mix(3.4,1.42,closing));
+   const fullLength=[39,44,41,31][j],lengthLost=[14,15,15,11][j];
+   const flex=Math.sin(.5*Math.PI*closing);
+   const len=flat||support?fullLength:fullLength-lengthLost*(1-Math.cos(.5*Math.PI*closing));
+   const depth=flat?0:support?6:2-9*flex;
+   tube([[x,y+3,h,r*1.05],[x+.42*fan,y-len*.36,5.3,r*.93],[x+.54*fan,y-len*.5,5.5,r],
+    [x+.75*fan,y-len*.72,3.5+depth*.39,r*.85],[x+.82*fan,y-len*.79,2+depth*.59,r*.88],
+    [x+fan,y-len,depth,r*.79]],1.15);
+  }
+ }
+ if(point){
+  tube([[nu-10,wrist-13,-1,10.2],[nu-20,wrist-26,2.5,10.2],[-14,knuckle+21,4,8.75],
+    [-18.7,knuckle+13,3.2,7.7],[-17.4,knuckle+9,3.3,7.75],
+    [-13.5,knuckle+3,3.5,7.32],[-8,knuckle-.25,2.1,6.53]],2.3);
+ }else if(hook){
+  tube([[-15,wrist-21,2,10.6],[-24,knuckle+18,5,9.5],[-30,knuckle+5,6,8.5],
+    [-29,knuckle-6,5,7.52],[-23,knuckle-12,3,6.65]],2.5);
+ }else{
+  const thumb=flat?[-38,7,1]:support?[-33,-4,9]:[mix(-43,-25,closing),mix(8,-6,closing),mix(1,10,closing)];
+  tube([[-12,wrist-14,-1,10.4],[-20,wrist-24,1,10.4],[-27,knuckle+21,3,9.2],
+   [-33,knuckle+8,4.7,7.9],[thumb[0]-1,thumb[1]+9,thumb[2]-1.5,7.5],[...thumb,6.55]],2.3);
+ }
+ // Wrinkles over the knuckles, tendons, and the rolled edge of the cuff.
+ const g=(v,s)=>Math.exp(-v*v/(s*s));
+ for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){
+  const n=j*W+i;if(z[n]<-75)continue;
+  const x=L+i/S-nu,y=T+j/S,b=y-wrist;
+  const fold=b+.11*x+.84*Math.sin(.25*x);
+  let dz=1.47*g(fold-30,1.18)-.95*g(fold-32,1.16)+.69*g(fold-27.5,.88);
+  if(b>-9&&b<27)dz+=.4*Math.sin(1.68*fold+.25*x)*g(b-7,8)*(.53+.47*Math.sin(.19*x))+.24*Math.sin(.82*fold-.3*x)*g(b-8,12);
+  if(b>33)dz+=.48*Math.sin(x*.24+.022*b+Math.sin(.056*b))+.33*Math.sin(x*.1-.062*b)+.2*Math.sin(.65*b+.2*x)*g(b-34,8);
+  if(y>knuckle&&b<0)dz+=.25*Math.cos(.52*x+.005*b*x/4)*g(y-knuckle-19,17);
+  if(point&&y>43&&y<79){
+   const c=x<0?-5.4:x<11?6.6:17.7,arc=y-knuckle-(x<0?-.3:x<11?2:6.6)+.052*(x-c)**2;
+   dz-=(.36*g(arc-1.4,.62)+.23*g(arc-3.04,.54))*g(x-c,5.4)
+  }
+  if(point&&y<40&&Math.abs(x+nu)<5.6){
+   const arc=y+.065*(x+nu)**2;
+   dz-=.41*g(arc-14,.75)+.36*g(arc-29,.71)+.23*g(arc-31,.63)
+  }
+  z[n]+=dz
+ }
+ const pix=img.data;
+ for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){
+  const n=j*W+i,d=z[n];if(d<-75)continue;
+  const x=L+i/S-nu,y=T+j/S,fold=y-wrist+.11*x+.84*Math.sin(.25*x);
+  const dx=Math.max(-4,Math.min(4,(z[n+1]-z[n-1])*S*.5)),dy=Math.max(-4,Math.min(4,(z[n+W]-z[n-W])*S*.5));
+  const f=1/Math.hypot(1,dx,dy),lit=Math.max(0,(.82+.43*dx+.36*dy)*f);
+  const spec=Math.pow(Math.max(0,(.956+.211*dx+.176*dy)*f),21);
+  const occ=Math.min(1,Math.max(0,(Math.max(z[n-6],z[n-6*W],z[n+6],z[n+6*W])-d-2)*.135));
+  const sleeve=fold>32,light=.50+.54*lit-.14*occ,shine=(sleeve?3:20)*spec+((i*31+j*17+i*j)%13-6)*.34;
+  const rgb=sleeve?[53,116,140]:[119,181,213],q=4*n;
+  for(let a=0;a<3;a++)pix[q+a]=rgb[a]*light+shine;
+  pix[q+3]=255;
+ }
+ ctx.putImageData(img,0,0);
+ return {cv,z,S,L,T,W,H,pixels:pix}
+}
+function gloveImage(form){
+ const a=buildGlove(form);
+ if(form==='point')examGloves.set(form,a);
+ const id='glove-'+form,ns='http://www.w3.org/2000/svg';
+ const ref=document.createElementNS(ns,'image');
+ for(const [k,v] of Object.entries({id,x:a.L,y:a.T,width:a.W/a.S,height:a.H/a.S,href:a.cv.toDataURL('image/png')}))ref.setAttribute(k,v);
+ document.getElementById('gloveModels').appendChild(ref);
+ return '<use href="#'+id+'"/>'
+}
+// Reuse the same set of projected hand shapes in all scoring clips.
+let gripStage=0;
+function prepareGrip(){
+ if(gripStage>=6)return;
+ gloveImage('wrap'+gripStage++);
+ if(gripStage<6)scheduleGrip()
+}
+function scheduleGrip(){
+ if(window.requestIdleCallback)requestIdleCallback(prepareGrip,{timeout:420});
+ else setTimeout(prepareGrip,100)
+}
+scheduleGrip();
+const hPoint=gloveImage('point'),hGrasp=gloveImage('grasp'),hSupport=gloveImage('support'),hSteady=gloveImage('steady'),hHold=gloveImage('knee');
 $('baby').innerHTML=`<defs><linearGradient id="GL" x1="0" x2="1" y1="0" y2=".11"><stop stop-color="#4f94c0"/><stop offset=".18" stop-color="#84bde2"/><stop offset=".39" stop-color="#a2d5ed"/><stop offset=".81" stop-color="#72add6"/><stop offset="1" stop-color="#397ba8"/></linearGradient>
 <linearGradient id="sleeve"><stop stop-color="#38789b"/><stop offset=".37" stop-color="#89bdd2"/><stop offset="1" stop-color="#42799b"/></linearGradient><radialGradient id="linen" cx=".47" cy=".41" r=".73"><stop stop-color="#fffdf9"/><stop offset=".68" stop-color="#f1f2e9"/><stop offset="1" stop-color="#d4e0d9"/></radialGradient>
 <pattern id="muslin" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5h5M.5 0v5" fill="none" stroke="#65785d" stroke-opacity=".047" stroke-width=".45"/><path d="M2 2h1.3v1.4H2z" fill="#fff" opacity=".4"/></pattern>
 <radialGradient id="cushion"><stop stop-color="#704837" stop-opacity=".19"/><stop offset="1" stop-color="#675547" stop-opacity="0"/></radialGradient></defs>
 <rect x="-220" y="-100" width="840" height="650" fill="url(#linen)"/><rect x="-220" y="-100" width="840" height="650" fill="url(#muslin)"/>
 <ellipse cx="202" cy="220" rx="105" ry="211" fill="url(#cushion)"/><ellipse cx="203" cy="134" rx="67" ry="64" fill="url(#cushion)"/><ellipse cx="200" cy="282" rx="77" ry="69" fill="url(#cushion)"/>
-<g id="under"><g id="hM0">${hGrasp}</g><g id="hM1">${hGrasp}</g></g>
+<g id="under"><g id="hM0">${hSupport}</g><g id="hM1">${hSupport}</g></g>
 <g id="body">
 <foreignObject width="400" height="436"><canvas xmlns="http://www.w3.org/1999/xhtml" id="surface" style="display:block;width:400px;height:436px;filter:drop-shadow(2px 5px 5px #39231c38)"></canvas></foreignObject>
 <path id="midl" d="M200 173V269" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 4"/>
@@ -483,10 +616,10 @@ $('baby').innerHTML=`<defs><linearGradient id="GL" x1="0" x2="1" y1="0" y2=".11"
 <text id="biteT" x="150" y="150" text-anchor="end">bite</text>
 <circle id="elb" r="4.5" fill="var(--acc)" stroke="#fff" stroke-width="1.5"/>
 </g>
-<defs><clipPath id="lipClip" clipPathUnits="userSpaceOnUse"><path id="lipCut" d="M-60 -20H60V285H-60Z"/></clipPath></defs>
+<defs><clipPath id="lipClip" clipPathUnits="userSpaceOnUse"><path id="lipCut" d="M-60 -20H65V450H-60Z"/></clipPath></defs>
 <g id="oralSeal"><ellipse rx="8.5" ry="5.1" fill="#bf655d"/><ellipse rx="6.35" ry="3.85" fill="#642d33"/></g>
 <g id="hP"><g clip-path="url(#lipClip)">${hPoint}</g></g>
-<g id="lipEdge"><path d="M-8 -.8Q-4 -4.6 0 -3.3Q4 -4.6 7 -.6" stroke="#ba655c" stroke-width="1.65" stroke-linecap="round" fill="none"/><path d="M-7.9 0Q-6.2 4.4 .2 4.1" fill="none" stroke="#e28a7c" stroke-linecap="round" stroke-width="1.6"/></g><g id="hK">${hHold}</g><g id="hG">${hGrasp}</g><g id="hG2">${hGrasp}</g>
+<g id="lipEdge"><path d="M-8 -.8Q-4 -4.6 0 -3.3Q4 -4.6 7 -.6" stroke="#ba655c" stroke-width="1.65" stroke-linecap="round" fill="none"/><path d="M-7.9 0Q-6.2 4.4 .2 4.1" fill="none" stroke="#e28a7c" stroke-linecap="round" stroke-width="1.6"/></g><g id="hK">${hHold}</g><g id="hG">${hGrasp}</g><g id="hG2">${hSteady}</g>
 <circle id="rip" fill="none" stroke="var(--acc)" stroke-width="3"/>
 <g id="inset" transform="translate(286 16)"><rect width="104" height="86" rx="12" fill="var(--card)" stroke="var(--line)"/><text x="52" y="15" text-anchor="middle" style="fill:var(--mute);font-size:9.5px">side view</text>
 <circle cx="14" cy="64" r="9" fill="var(--sk2)" stroke="var(--edge)"/><path d="M22 66H66" stroke="var(--sk2)" stroke-width="13" stroke-linecap="round"/><path id="inT" stroke="var(--sk2)" stroke-width="9" stroke-linecap="round"/><path id="inS" stroke="var(--sk2)" stroke-width="7" stroke-linecap="round"/><path id="inA" fill="none" stroke="var(--acc)" stroke-width="1.6"/><text id="inX" x="98" y="80" text-anchor="end" style="font-size:13px">90°</text></g>`;
@@ -572,12 +705,22 @@ function makeSurface(canvas,scale){
   sweep(at(3,4,2),at(5.5,8,2.6),[4.2,4.35,3.85],1,1.5);
   // Examiner's finger lies in the palm, below the closing digits.
   if(p.probe>.01){
-   const a=at(0,14,6.2+(1-p.probe)*8);a[2]-=3.6*grip;
-   const x=a[0]+s*(1-p.probe)*135,y=a[1]+(1-p.probe)*38;
-   sweep([x-6*s,y+2,a[2]],[x+47*s,y+14,a[2]+4],[4.25,5.05,5.45,5.92],6,1.4);
-   sweep([x+45*s,y+14,a[2]+4],[x+113*s,y+56,a[2]+4],[7.3,16,19,17],6,1.5);
-   sweep([x+111*s,y+55,a[2]+4],[x+212*s,y+109,a[2]+4],[17,18,23],6,1.5);
-   for(let i=0;i<3;i++)sweep([x+s*(37+6*i),y+24+6*i,a[2]+4],[x+s*(50+7*i),y+20+7*i,a[2]+5],[5,6.8,6.8],6,1);
+   // Interleave the examiner's index and the baby's fingers in depth.
+   const a=at(0,13,6.7+(1-p.probe)*7),m=examGloves.get('point');
+   const ang=(66+4*p.probe)*D,co=Math.cos(ang),si=Math.sin(ang),sc=.78;
+   const tx=a[0]+s*((1-p.probe)*148-7),ty=a[1]+(1-p.probe)*30-2;
+   const left=Math.max(0,Math.floor((s>0?tx-9:tx-225)*scale)),right=Math.min(W,Math.ceil((s>0?tx+225:tx+9)*scale));
+   for(let j=Math.max(0,Math.floor((ty-39)*scale));j<Math.min(H,(ty+147)*scale);j++)for(let i=left;i<right;i++){
+    const dx=s*(i/scale-tx)/sc,dy=(j/scale-ty)/sc;
+    const u=co*dx-si*dy,v=si*dx+co*dy;
+    const col=Math.round((u-m.L)*m.S),row=Math.round((v-m.T)*m.S);
+    if(col<0||col>=m.W||row<0||row>=m.H)continue;
+    const q=row*m.W+col,z=m.z[q];if(z<-78)continue;
+    const near=a[2]-3.4*grip+sc*z+sm(v,23,48)*7,idx=j*W+i;
+    if(near<depth[idx])continue;
+    depth[idx]=near;mat[idx]=7;tone[idx]=0;
+    for(let k=0;k<4;k++)pix[idx*4+k]=m.pixels[q*4+k]
+   }
   }
   for(let j=0;j<4;j++){
    const f=j-1.5,b=f*4.32,len=[10.1,12.55,13.65,12.15][j],radius=[2.04,2.27,2.35,2.27][j];
@@ -738,7 +881,7 @@ function makeSurface(canvas,scale){
   sculptHead(f);
   const skin=[236,163,136],cloth=[241,245,245],nail=[250,192,171],glove=[118,174,212],stride=Math.max(1,Math.round(3*scale));
   for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){
-   const p=j*W+i,z=depth[p];if(z<-100)continue;
+   const p=j*W+i,z=depth[p];if(z<-100||mat[p]===7)continue;
    const dx=max(-3,min(3,(depth[p+1]-depth[p-1])*scale*.5)),dy=max(-3,min(3,(depth[p+W]-depth[p-W])*scale*.5));
    const chinBand=sm(29-abs(i/scale-200-offset),0,8)*sm(j/scale,144+HDY,154+HDY)*(1-sm(j/scale,161+HDY,167+HDY)); const inv=1/sqrt(1+dx*dx+dy*dy),diff=mix(max(0,(.83+.34*dx+.42*dy)*inv),.65-.006*(i/scale-200-offset),chinBand);
    const occluder=max(depth[p-stride],depth[p-stride*W],depth[p-stride*(W+1)]);
@@ -770,17 +913,44 @@ function limb(k,s,p){
    p.kn=limit(p.kn,-p.hip-60,-Math.max(0,p.hip-12));
    p.ank=limit(p.ank,-22-p.hip-p.kn,24-p.hip-p.kn);
  }
- const S0=[200+p.rib+s*(44-p.sx),182+s*26*p.tilt],e1=dir(p.sh,s),El=[S0[0]+45*p.ua*e1[0],S0[1]+45*p.ua*e1[1]];
- // Flex in a plane rotated around the upper arm. Depth is positive toward the viewer.
- const bend=-p.el*D,roll=p.roll*D,along=Math.cos(bend),across=Math.sin(bend)*Math.sin(roll);
- const e2=[e1[0]*along+s*e1[1]*across,e1[1]*along-s*e1[0]*across,Math.sin(bend)*Math.cos(roll)];
- const W=[El[0]+38*p.fa*e2[0],El[1]+38*p.fa*e2[1]];
- // Transport the transverse wrist axis through elbow flexion, without a
- // projected angle that flips when the wrist passes over the elbow.
- const sr=Math.sin(roll),cr=Math.cos(roll),cs=e1[1],sn=s*e1[0],sb=Math.sin(bend);
- const lat=[cs*cr*cr+sr*(cs*sr*along-sn*sb),-sn*cr*cr+sr*(-sn*sr*along-cs*sb),sr*cr*(along-1)];
- const axis=[s*e2[0],e2[1],e2[2]],norm=[lat[1]*axis[2]-lat[2]*axis[1],lat[2]*axis[0]-lat[0]*axis[2],lat[0]*axis[1]-lat[1]*axis[0]];
- const twist=.43*sr*(1-along),c=Math.cos(twist),u=Math.sin(twist);
+ const S0=[200+p.rib+s*(44-p.sx),182+s*26*p.tilt];
+ let axis,lat,twist,El,W,ez,wz,reach;
+ if(p.arm){
+  // Rotate two constant-length bones in 3-D. Shoulder elevation carries the
+  // elbow up off the pad. Inward movement then takes place at the wrist end.
+  let [az,up,inward,rise,pronation]=p.arm;
+  const across=p.scarf||0;
+  if(across){
+   const g=SCARF[p.resistance];
+   az=mix(az,g.sh,across);up=mix(up,0,across);
+   inward=mix(inward,180+g.sh+g.el,across);
+   rise=mix(rise,8,across);pronation=mix(pronation,-111,across);
+  }
+  const a=az*D,b=up*D,q=inward*D,v=rise*D;
+  const x=Math.cos(b)*Math.sin(a),y=Math.cos(b)*Math.cos(a);
+  El=[S0[0]+s*45*x,S0[1]+45*y];
+  reach=across*sm(-az,-2,40);
+  ez=16-s*22*p.tilt+45*Math.sin(b)+40*reach;
+  axis=[-Math.sin(q)*Math.cos(v),-Math.cos(q)*Math.cos(v),Math.sin(v)];
+  lat=[-Math.cos(q),Math.sin(q),0];
+  twist=pronation*D;
+  W=[El[0]+s*38*axis[0],El[1]+38*axis[1]];
+  wz=ez+38*axis[2];
+ }else{
+  // The separate posturing and passive tone models keep their own limits.
+  const e1=dir(p.sh,s),bend=-p.el*D,roll=p.roll*D,along=Math.cos(bend);
+  const sr=Math.sin(roll),cr=Math.cos(roll),cs=e1[1],sn=s*e1[0],sb=Math.sin(bend);
+  El=[S0[0]+45*p.ua*e1[0],S0[1]+45*p.ua*e1[1]];
+  axis=[sn*along+cs*sb*sr,cs*along-sn*sb*sr,sb*cr];
+  W=[El[0]+s*38*p.fa*axis[0],El[1]+38*p.fa*axis[1]];
+  lat=[cs*cr*cr+sr*(cs*sr*along-sn*sb),-sn*cr*cr+sr*(-sn*sr*along-cs*sb),sr*cr*(along-1)];
+  twist=.43*sr*(1-along);
+  reach=sm(-p.sh,-2,40);
+  ez=16-s*22*p.tilt+4*Math.sin(p.sh*D)+39*reach+9*sm(-p.el,65,125);
+  wz=Math.max(ez+Math.max(4,34*axis[2]),55*sm(65-Math.abs(W[0]-200),0,29));
+ }
+ const norm=[lat[1]*axis[2]-lat[2]*axis[1],lat[2]*axis[0]-lat[0]*axis[2],lat[0]*axis[1]-lat[1]*axis[0]];
+ const c=Math.cos(twist),u=Math.sin(twist);
  const lateral=lat.map((n,j)=>n*c+norm[j]*u),normal=norm.map((n,j)=>n*c-lat[j]*u);
  const pitchWrist=-p.wr*D,coW=Math.cos(pitchWrist),siW=Math.sin(pitchWrist);
  const forward=axis.map((n,j)=>n*coW+normal[j]*siW),palmar=normal.map((n,j)=>n*coW-axis[j]*siW);
@@ -797,9 +967,6 @@ function limb(k,s,p){
  // abdomen and keep it close to level, so it is lit as a limb and not as a steep, shadowed stump.
  const hz=7+45*raise,kz=mix(10+Math.sqrt(Math.max(0,1-p.tl*p.tl))*44,56,raise);
  const az=mix(12+14*sm(-p.kn,5,90),kz+3+(p.rise||0),raise);
- const reach=sm(-p.sh,-2,40);
- const ez=16-s*22*p.tilt+4*Math.sin(p.sh*D)+39*reach+9*sm(-p.el,65,125);
- const wz=Math.max(ez+Math.max(4,34*e2[2]),55*sm(65-Math.abs(W[0]-200),0,29));
  const at=(l,d,h)=>[W[0]+s*(l*lateral[0]+d*forward[0]+h*palmar[0]),W[1]+l*lateral[1]+d*forward[1]+h*palmar[1],wz+l*lateral[2]+d*forward[2]+h*palmar[2]];
  const phi=.76+.84*pitch+.17*raise,cf=Math.cos(phi),sf=Math.sin(phi),ct=Math.cos(turn),st=Math.sin(turn);
  const sole=(u,v,h)=>[A[0]+s*(ct*u+st*(v*cf-h*sf)),A[1]+5-st*u+ct*(v*cf-h*sf),az+v*sf+h*cf];
@@ -997,19 +1164,19 @@ let ampNow=0,cryNow=0,poseNow=0,easedAt=-1e9; // eased movement levels of the ma
 /* ---------- the repertoire of spontaneous movement ---------- */
 const hsh=(i,c)=>frac(Math.sin(i*12.9898+c*78.233+4.1)*43758.5453), // a fixed pseudo-random number from 0 to 1 for slot i of channel c
  mj=u=>u<=0?0:u>=1?1:u*u*u*(u*(6*u-15)+10), // one unhurried movement from 0 to 1: it starts and ends without a jolt
- // Postures an arm passes through. For each: how often in odd and in even slots; then shoulder, elbow, turn of the
- // forearm round the upper arm, length of the upper arm and of the forearm as seen from above, opening of the hand,
- // wrist; then how much each of those varies from one visit to the next. The hand goes to the face or the chest,
- // and the arm stretches up, only in even slots, so it always sets out from, and returns to, a posture beside the
- // shoulder. (Both arms are often given the same kind of posture, so about half of the stretches are with both arms.)
- ARMP=[[.6,.05,[46,-133,46,1,.9,.1,8],[10,10,18,0,0,.1,8]],      // folded beside the shoulder, the resting posture
-       [.4,0,[54,-94,44,1,.95,.55,0],[10,18,22,0,0,.15,10]],     // partly unfolded
-       [0,.25,[104,-114,66,1,.92,.5,4],[9,10,12,0,0,.2,8]],      // up beside the head
-       [0,.19,[40,-38,-14,1,1,.85,-4],[16,12,22,0,0,.12,8]],     // stretched down and out
-       [0,.16,[-60,-100,-80,.6,1,.4,6],[6,7,8,.04,0,.1,6]],      // hand to the mouth
-       [0,.13,[128,-110,80,.52,1,.5,4],[7,8,10,.04,0,.15,6]],    // hand to the cheek
-       [0,.14,[-66,-90,20,.8,.8,.3,0],[8,8,12,.05,0,.1,6]],      // hand on the chest
-       [0,.08,[150,-32,60,1,1,1,-8],[6,8,10,0,0,0,6]]],      // a stretch: the arm up beside the head, fingers spread
+ // Arm targets in a local frame mirrored once, at the shoulder.
+ // Upper arm azimuth from caudal, elevation from mattress, forearm angle
+ // inward from cranial, forearm elevation, palm rotation, release, wrist.
+ // The chest and face are destinations for the fingers, never for the elbow.
+ REST=[25,16,31,29,-92,.29,8],
+ ARMP=[[.44,.15,REST,                   [6,4, 7,4,12,.08,4]],
+       [.31,.11,[10,18,59,23,-127,.46,10],[4,6,5,4,10,.13,4]], // folded over chest
+       [.25,.13,[38,12,11,32,-62,.23,6],[6,5,7,5,12,.12,4]], // near shoulder
+       [0,.17,[20,13,76,51,-83,.53,5], [6,4,8,6,13,.14,4]], // brief unfolding
+       [0,.12,[-5,58,20, 8,-99,.18,5], [3,5,3,4,9,.09,4]],  // knuckles near chin
+       [0,.11,[10,62,18, 6,-91,.26,4], [4,4,3,3,8,.13,4]],  // cheek
+       [0,.15,[15,19,65,17,-133,.40,9],[4,4,4,3,8,.10,4]],  // midline
+       [0,.06,[29,15,22,47,-65,.48,3], [4,3,5,4,9,.12,3]]], // small opening
  // Postures a leg passes through: length of the thigh and of the lower leg as seen from above, hip, knee.
  LEGP=[[.32,.32,[.38,.70,30,-46],[.05,.07,7,9]],    // drawn up, the resting posture
        [.18,.18,[.66,.86,18,-30],[.07,.05,5,7]],    // half stretched out
@@ -1018,7 +1185,7 @@ const hsh=(i,c)=>frac(Math.sin(i*12.9898+c*78.233+4.1)*43758.5453), // a fixed p
        [.13,.13,[.43,.72,54,-84],[.04,.05,7,7]],    // knee out to the side
        [.11,.11,[.46,.74,13,-31],[.04,.05,3,4]]],   // knee in toward the other
  // the fastest a posture may be changed: degrees (or lengths) a second for each of the numbers above, on average
- ARMV=[75,120,140,.7,9,9,999],LEGV=[.7,.7,55,90],
+ ARMV=[40,51,47,49,80,1,29],LEGV=[.7,.7,55,90],
  // posture number k of channel c: r (0 to 1) picks which of the table's postures; it is a little different on every
  // visit. The last number returned is which posture it is.
  poseOf=(T,k,c,r)=>{const col=k&1?0:1;let j=0;while(j<T.length-1&&r>=T[j][col]){r-=T[j][col];j++}const v=T[j][2],sp=T[j][3],o=[];for(let n=0;n<v.length;n++)o.push(v[n]+sp[n]*(2*hsh(k,c+.11*(n+1))-1));o.push(j);return o},
@@ -1039,7 +1206,7 @@ const hsh=(i,c)=>frac(Math.sin(i*12.9898+c*78.233+4.1)*43758.5453), // a fixed p
 function chainOf(T,x,L,c,rich,V,arm){const bnd=j=>(j+(arm?.45:.35)*hsh(j,c+.21))*L; // when slot j begins
   let k=Math.floor(x/L);if(x<bnd(k))k--;
   const b0=bnd(k),len=bnd(k+1)-b0,u=(x-b0)/len,
-   r0=arm?(j=>hsh(j,18.3)<.5?hsh(j,17.7):hsh(j,c)):(j=>hsh(j,16.3)<.3?hsh(j,15.7):hsh(j,c)),P=j=>poseOf(T,j,c,rich*r0(j)),
+   r0=arm?(j=>hsh(j,c)):(j=>hsh(j,16.3)<.3?hsh(j,15.7):hsh(j,c)),P=j=>poseOf(T,j,c,rich*r0(j)),
    need=(a,b)=>{let n=0;for(let i=0;i<V.length;i++)n=Math.max(n,Math.abs(b[i]-a[i])/V[i]);return n}, // seconds the change should take
    eff=arm?(j=>{if(j&1)return j;if(hsh(j,c+.9)<.2)return j-1;const p=P(j);return need(P(j-1),p)>.88*(bnd(j+1)-bnd(j))||need(p,P(j+1))>.88*(bnd(j+2)-bnd(j+1))?j-1:j})
           :(j=>hsh(j,c+.9)<.12?j-1:j),
@@ -1049,7 +1216,7 @@ function chainOf(T,x,L,c,rich,V,arm){const bnd=j=>(j+(arm?.45:.35)*hsh(j,c+.21))
 function animateExam(s,step,t,tau,T,coma){
  
  const isMain=E.surface.id==='surface',contact=isMain&&step==='observe'?touchState:null;
- if(isMain&&E.patient!==s){E.patient=s;E.cbT=undefined;easedAt=-10;rhythm.patient=null}
+ if(isMain&&E.patient!==s){E.patient=s;E.caseStart=t;E.cbT=undefined;easedAt=-10;rhythm.patient=null}
  const sideIndex=contact?.side||0,sideKey=sideIndex?'R':'L',sideSign=sideIndex?1:-1;
  const cheek=contact?.kind==='cheek',palm=contact?.kind==='palm',foot=contact?.kind==='foot';
  if(isMain&&step==='observe'&&!auto&&!foot)tau=7;
@@ -1064,20 +1231,31 @@ function animateExam(s,step,t,tau,T,coma){
  if(step=='observe'){if(s.loc==1)br=sm(tau,1.05,1.2)-sm(tau,2.8,3.8);else if(s.loc==2){br=sm(tau,2.7,3.5)-sm(tau,5.2,6.4);eyeO=.16+.62*br}}
  if(s.loc==1){if(s.v.loc=='hyper'){eyeO=1.25;jit=s.act===3?0:1;const blink=(t+.47*Math.sin(.56*t)+1)%8.7;eyeO*=1-sm(blink,0,.07)+sm(blink,.09,.20)}else if(s.v.loc=='irrit')cry=Math.sin(t*.8)>-.45;if(s.v.loc!='hyper'){const blink=(t+.29*Math.sin(t*.83)+1.1)%4.67;eyeO*=1-sm(blink,0,.091)+sm(blink,.124,.271)}}
  const settle=isMain&&step==='observe'?t-settledAt:100;
- const irritable=s.v.loc==='irrit',hyper=s.v.loc==='hyper'; // hyperalert: wide-eyed and jittery, startles, but does not cry
- const soothedFor=irritable?1.2:3.6,soothed=settle<soothedFor;
- // Soothing takes hold over a third of a second and wears off over half a second, so the limbs settle and resume
- // instead of snapping. lull is 0 away from a soothing spell (and always 0 on the thumbnails).
+ const irritable=s.v.loc==='irrit',hyper=s.v.loc==='hyper';
+ const soothedFor=irritable?1.2:hyper?3.2:3.6;
  let lull=0,cryMove=0;
- if(step==='observe'&&s.loc===1&&!s.seiz){
-   if(irritable&&!soothed&&tau>6.7&&Math.sin(1.14*t)>.47)cry=true;
-   if((!hyper||foot)&&!soothed&&tau>1.22&&tau<(irritable?5.9:2.6))cry=(!irritable||tau<2.6||tau>2.92&&tau<4.18||tau>4.52);
-   lull=sm(settle,0,.35)*(1-sm(settle,soothedFor,soothedFor+.5));
-   if(soothed)cry=false;f*=mix(1,.32,lull);br*=mix(1,.2,lull);eyeO*=mix(1,.28,lull);
-   // Limb agitation while crying. The face changes at once, but the limbs build up and settle over a few tenths
-   // of a second, so they never jump when a cry starts or stops.
-   if(!hyper||foot){const end=irritable?5.9:2.6,w=sm(tau,1.22,1.5)*(1-sm(tau,end,end+.4));
-    cryMove=(irritable?Math.max(w,sm(Math.sin(t*.8),-.45,-.2),sm(tau,6.7,6.85)*sm(Math.sin(1.14*t),.47,.62)):w)*(1-lull)}
+ if(step==='observe'&&s.loc===1&&!s.seiz&&s.resp!==3){
+   lull=sm(settle,0,.32)*(1-sm(settle,soothedFor,soothedFor+.6));
+   const age=isMain?Math.max(0,t-E.caseStart):t;
+   const windowed=(x,start,end)=>sm(x,start,start+.13)-sm(x,end,end+.18);
+   // The mild preset fusses in clusters with short pauses for breath.
+   // The spacing and duration vary. The irritable variant settles less easily.
+   let voice=0;
+   if(hyper||irritable){
+    const period=irritable?5.3:7.35,n=Math.floor(age/period),x=age-n*period;
+    let onset=irritable?.32+.36*hsh(n,94):.98+.87*hsh(n,95);
+    const count=irritable?3:2+(hsh(n,96)>.42?1:0);
+    for(let j=0;j<count;j++){
+     const end=onset+.78+.48*hsh(n,96.2+j);
+     voice=Math.max(voice,windowed(x,onset,end));
+     onset=end+.27+.26*hsh(n,99.7+j)
+    }
+    if(foot||auto||!isMain)voice=Math.max(voice,windowed(tau,1.18,2.47),windowed(tau,2.82,3.85));
+    if(cheek||palm)voice*=1-sm(since,0,.21)+sm(since,2.93,3.64)
+   }else voice=windowed(tau,1.22,2.6);
+   cry=voice*(1-lull)>.39;
+   cryMove=voice*(1-lull);
+   f*=mix(1,.32,lull);br*=mix(1,.2,lull);eyeO*=mix(1,.28,lull)
  }
  const fe=coma||s.seiz?0:Math.max(f,(s.loc==1?.95:.6)*br*(s.post==3?.2:1));
  // manoeuvre envelopes
@@ -1158,7 +1336,7 @@ function animateExam(s,step,t,tau,T,coma){
    EA=aA*chain(xa+3.1,1.27,ca+1,s.post==1?1.7:1.2),QA=aA*(2*chain(xa+1.7,1.61,ca+2,1)-1),HA=aA*nz(2.3,9.1+2*i),
    EL=aL*chain(xl+2.2,1.05,cl+1,s.post==1?2.2:1.35),QL=aL*(2*chain(xl+.9,1.43,cl+2,1)-1),HL=aL*nz(2.1,7+2*i),
    // the arm's chain of postures, and how far this arm is into a stretch above the head (the leg on that side stretches with it)
-   CA=s.post==1?chainOf(ARMP,xa,2.2,ca,rich,ARMV,1):null,str=CA?mix(CA.a[7]==7?1:0,CA.b[7]==7?1:0,CA.w(0)):0;
+   CA=s.post==1?chainOf(ARMP,xa+i*.81,2.35,ca,rich,ARMV,1):null,str=CA?mix(CA.a[7]==7?1:0,CA.b[7]==7?1:0,CA.w(0)):0;
   if(s.post==1){
    // legs: the chain of postures, hip and knee moving together; kicks and small extensions straighten the leg from
    // wherever it is; the knee circles, the foot turns and flexes at the ankle and the toes curl, each in its own time
@@ -1180,23 +1358,53 @@ function animateExam(s,step,t,tau,T,coma){
   p.curl=s.post===2&&s.v.post==='distal'?.95:aL*chain(xl+.3,1.7,cl+4,1.5);
   if(s.post==1)p.ank=Math.max(-18-p.hip-p.kn,Math.min(20-p.hip-p.kn,p.ank));
   if(s.post==1){
-   // arms: the chain of postures, shoulder, elbow, forearm and hand each a little apart; then the smaller excursions:
-   // the elbow unfolds part of the way from wherever it is as the arm lifts, the forearm swings round the upper arm,
-   // the hand opens as the elbow extends and now and then the fingers fan out
-   const C=CA,w0=C.w(0),w1=C.w(1),w2=C.w(2),w3=C.w(3),A=C.a,B=C.b,
-     free=mix(A[7]<4?1:.35,B[7]<4?1:.35,w0),e=free*EA,q=free*QA; // the arm writhes less while the hand is at the face or on the chest, or during a stretch
-   p.sh=mix(p.sh,mix(A[0],B[0],w0),pA);p.el=mix(p.el,mix(A[1],B[1],w1),pA);p.roll=mix(p.roll,mix(A[2],B[2],w2),pA);
-   p.ua=mix(p.ua,mix(A[3],B[3],w0),pA);p.fa=mix(p.fa,mix(A[4],B[4],w1),pA);p.open=mix(p.open,mix(A[5],B[5],w3),pA);p.wr=mix(p.wr,mix(A[6],B[6],w3),pA);
-   p.el+=(-12-p.el)*.5*e+free*(5*HA+7*aA*nz(1.3,14.3+2*i));p.sh+=18*e*sm(p.sh,-10,40)*(1-sm(p.sh,95,135))+11*q+5*free*aA*nz(1,12.1+i);p.roll+=38*q+free*(6*HA+12*aA*nz(.9,16.7+i));
-   p.open=Math.min(1,p.open+.3*e+.75*aA*chain(xa+.6,2.3,ca+3,5));p.wr+=10*aA*nz(1.3,2.2+7*i)}
+   const A=CA.a,B=CA.b;
+   p.arm=REST.map((rest,j)=>mix(rest,mix(A[j],B[j],CA.w(j<2?0:j<4?1:j===4?2:3)),pA));
+   const a=p.arm,free=1-sm(a[1],34,56);
+   a[0]+=free*(4.8*QA+2.6*HA+2*EA);
+   a[1]+=3.2*HA+3*EA;
+   a[2]+=free*(5.2*QA+3.4*HA);
+   a[3]+=free*(10*EA+4*aA*nz(1.3,14.3+i));
+   a[4]+=9*aA*nz(1,10.4+3*i);
+   // Stagger the two sides. One arm settles lower while the other
+   // stays flexed. The fingers open gradually, then curl in sequence.
+   const resting=sm(side*(.72*Math.sin(.57*tt+1.42)+.28*nz(1.17,6)),-.12,.84)*(1-sm(mix(A[1],B[1],CA.w(0)),9,70))*pA;
+   const folded=[13,15,70,29,-132,.42,8];
+   for(let j=0;j<7;j++)a[j]=mix(a[j],folded[j],.86*resting);
+   a[5]+=free*(.12*EA+.48*aA*chain(xa+.6,2.3,ca+3,3.2));
+   a[6]+=3.8*aA*nz(1.3,2.2+7*i);
+   // Occasionally one forearm unfolds alongside the ribs. First it
+   // lifts clear of the chest, then settles by the flank before recoiling.
+   const slot=Math.floor(tt/9.35),u=tt-9.35*slot-.45-1.54*hsh(slot,136);
+   const sideNow=hsh(slot,141)<.5?0:1,span=3.7+1.28*hsh(slot,137);
+   if(i===sideNow){
+    const extend=mj(u/1.82)*(1-mj((u-span+1.88)/1.88))*Math.min(1,1.26*pA);
+    const openTo=[21+6*nz(.74,3),10,145+16*nz(.53,14),36+5*nz(1.5,7),-158,.56,4];
+    for(let j=0;j<7;j++)a[j]=mix(a[j],openTo[j],extend);
+    a[3]+=17*Math.sin(Math.PI*extend)
+   }else{
+    const restAtSide=sm(.5+.5*nz(.46,4.72),.21,.65)*pA*mj(u/1.2)*(1-mj((u-span+.3)/1.19));
+    const beside=[37,13,9,26,-71,.28,5];
+    for(let j=0;j<7;j++)a[j]=mix(a[j],beside[j],restAtSide)
+   }
+   // Short damping to remove rapid changes of direction in spontaneous
+   // movement. A prescribed examination always uses its own timing.
+   const prev=E['arm'+k],dt=prev?t-prev.t:0;
+   if(!s.seiz&&dt>0&&dt<.16&&prev.s===s){
+    for(let j=0;j<7;j++)a[j]=mix(prev.angles[j],a[j],1-Math.exp(-dt/(j<2?.14:j<4?.16:.18)))
+   }
+   E['arm'+k]={s,t,angles:a.slice()};
+   p.open=a[5];p.wr=a[6]
+  }
   else{
    // an abnormal resting posture: from a flexed posture the elbow unfolds part of the way as the arm lifts and the
    // forearm swings round the upper arm; from an extended posture the arm flexes a little
    if(base.el<-90){p.el+=70*EA+5*HA;p.sh+=24*EA+13*QA+9*aA*nz(.8,6+i);p.roll+=44*QA+7*HA;p.open=mix(p.open,.7,Math.min(1,1.2*EA))}
    else{p.el=mix(p.el,Math.max(-150,p.el-40),EA);p.sh+=9*QA;p.roll+=18*QA}
    p.wr+=11*aA*nz(1.3,2.2+7*i);p.open+=.12*aA*(.5+.5*nz(1.1,3.3+i))}
-  if(jit){const j=Math.sin(t*36+i)*1.28*sm(nz(2.2,1.2),-.11,.36)*(1-lull);p.el+=j;p.kn+=j}
+  if(jit){const j=Math.sin(t*36+i)*1.28*sm(nz(2.2,1.2),-.11,.36)*(1-lull);if(p.arm)p.arm[2]+=.52*j;else p.el+=j;p.kn+=j}
   if(i==0&&sc){const g=SCARF[T];const release=p.roll>0?Math.sin(Math.PI*sc):0;
+   if(p.arm){p.scarf=sc;p.resistance=T}
    p.roll=mix(p.roll,-83,sc);p.sh=mix(p.sh,g.sh,sc);p.el=mix(mix(p.el,g.el,sc),-48,release);p.sx=g.sx*sc+1.8*nudge*sc;p.wr=mix(p.wr,0,sc);p.fa=mix(p.fa,1,sc);p.open=mix(p.open,.3,sc)}
   if(i===0 && ph>0){
    const u=tau-5*ph, raise=ph===1?sm(u,.3,1.2)-(T==1||T==2?sm(u,4.2,4.9):sm(u,3.75,4.6)):Math.min(1,HEEL[T]*3)*heel;
@@ -1228,34 +1436,52 @@ function animateExam(s,step,t,tau,T,coma){
   function armTo(a,weight){
    for(const name in a)p[name]=mix(p[name],a[name],weight)
   }
+  function guide(goal,w){
+   if(!p.arm)return;
+   p.arm=p.arm.map((v,j)=>mix(v,goal[j],w));p.open=p.arm[5];p.wr=p.arm[6]
+  }
   if(cheek&&since<3.9&&s.resp!==3&&s.suck!==3&&i===sideIndex&&s.post===1&&s.act!==3){
    const gather=(sm(since,.65,1.58)-sm(since,2.52,3.89))*response;
-   armTo({sh:126,el:-112,roll:76,ua:.56,fa:.98,open:.43,wr:6},gather*(s.suck===2?.57:.93))
+   guide([7,67,20,5,-94,.25,4],gather*(s.suck===2?.57:.96))
   }
   if(palm&&i===sideIndex){
    const prep=sm(since,0,.55)-sm(since,3.02,3.86);
    p.probe=probe;p.grip=grip;
-   if(s.post===1&&s.act!==3)armTo({sh:54,el:-125,roll:68,ua:.92,fa:.96,wr:0},prep*response);
+   if(s.post===1&&s.act!==3)guide([33,15,11,32,-8,.72,0],prep*response);
    p.open=mix(p.open,.96,prep*response);p.open=mix(p.open,.04,grip);
   }
   if(step==='moro'&&s.post===1&&s.moro===1){
-   armTo({roll:-56,sh:20,el:-119,fa:.82,wr:6,open:.24},.8*(sm(tau,.31,1.01)-sm(tau,1.43,1.68)))
+   guide([14,26,54,21,-101,.24,6],.86*(sm(tau,.31,1.01)-sm(tau,1.43,1.68)))
   }
   if(m1||m2){
    const swing=s.moro===2?m1*(i?.86:1):m1,back=m1>0?m2/m1:0;
-   armTo({roll:mix(46,-68,back),sh:mix(108,14,back),el:mix(-9,-121,back),wr:mix(2,-6,back),
+   if(p.arm){
+    // Open along a continuous arc, then gather. The return is only
+    // active in the complete response.
+    const gathered=[15,27,53,23,-102,.24,5],opened=[102,11,-73,14,-15,1,0];
+    const progress=s.moro===1?1-back:.48;
+    const target=gathered.map((x,j)=>mix(x,opened[j],progress));
+    target[3]+=24*Math.sin(Math.PI*progress);
+    guide(target,s.moro===1?swing:Math.min(1,swing/.47))
+   }else armTo({roll:mix(46,-68,back),sh:mix(108,14,back),el:mix(-9,-121,back),wr:mix(2,-6,back),
      ua:1,fa:1,open:mix(s.moro===1?1:.47,.26,back)},swing);
    p.spread=Math.max(0,m1-m2);
    const leg=.76*p.spread;
    armTo({hip:26,kn:-42,ank:23,tl:.8,sl:.94},leg)
   }
   p.flutter=Array.from({length:4},(_,j)=>aA*nz(3.1+j*.18,3.3+i*1.5+j*.82));
-  if(cryMove&&!coma&&s.act!==3){p.el-=9*cryMove*Math.sin(5*t+i);p.sh+=8*cryMove*Math.cos(3*t+i);p.hip+=7*cryMove*(.5+.5*Math.sin(t*5.1+i));p.kn-=9*cryMove*(.5+.5*Math.cos(4*t+i))}
-  if(sz&&i==1){p.sh+=10*sz;p.el+=24*sz;p.hip+=8*sz;p.kn-=14*sz;p.open=0}
+  if(cryMove&&!coma&&s.act!==3){
+   if(p.arm&&!p.probe){
+    const tension=cryMove*(.56+.23*Math.cos(4.7*t+1.6*i)+.21*nz(2,4.2+i));
+    guide([18,34,38,18,-101,.05,10],.44*tension);
+    p.open*=1-.45*tension
+   }else if(!p.arm){p.el-=5*cryMove*Math.sin(5*t+i);p.sh+=4*cryMove*Math.cos(3*t+i)}
+   p.hip+=7*cryMove*(.5+.5*Math.sin(t*5.1+i));p.kn-=9*cryMove*(.5+.5*Math.cos(4*t+i))}
+  if(sz&&i==1){if(p.arm){p.arm[1]+=10*sz;p.arm[2]-=16*sz;p.arm[3]+=10*sz}else{p.sh+=10*sz;p.el+=24*sz}p.hip+=8*sz;p.kn-=14*sz;p.open=0}
   out[k]=limb(k,sd,p)});
  // body, chest, head
  // a cry reshapes the breath; it is eased in and out over a tenth of a second so the trunk never jumps
- const cg=cry&&s.resp!=3&&step!=='suck'?1:0,cdt=t-(E.cbT===undefined?-9:E.cbT);E.cbT=t;E.cb=cdt>0&&cdt<.3?(E.cb||0)+(cg-(E.cb||0))*(1-Math.exp(-cdt/.1)):cg;
+ const cg=s.resp===3||step==='suck'||s.seiz?0:step==='observe'?cryMove:cry?1:0,cdt=t-(E.cbT===undefined?-9:E.cbT);E.cbT=t;E.cb=cdt>0&&cdt<.3?(E.cb||0)+(cg-(E.cb||0))*(1-Math.exp(-cdt/.1)):cg;
  const B=breathAt(s,t,E.cb),rs=B.rs;E.body.setAttribute('transform',`translate(0 ${ty})`);
  const primary=E.surface.id==='surface';
  if(!E.drawBody){
@@ -1273,8 +1499,8 @@ function animateExam(s,step,t,tau,T,coma){
  const hx=(t+1.3)/4.6,hk=Math.floor(hx),hv=j=>{const r=hsh(j,71);return (r<.42?-1:r<.84?1:0)*(.55+.45*hsh(j,72))},
    turn=mix(hv(hk-1),hv(hk),mj((hx-hk-.5*hsh(hk,73))/(.25+.2*hsh(hk,74)))),quiet=step==='observe'?1:step==='pupils'?0:.14,
    gz=quiet*(fe*(5*turn+.91*Math.sin(t*.83))*(1-root)+root*sideSign*12.2+br*1.15);
- const aff=E.cb||0;
- const roll=.48*out.rib+quiet*(aff*1.5*Math.sin(t*6)+fe*(2.5*turn+.76*Math.sin(t*.74)+.4*Math.sin(t*1.48))*(1-root)+5*root*sideSign)+(sz?1.5*sz:0);
+ const aff=sm(E.cb||0,.055,.86);
+ const roll=.48*out.rib+quiet*(aff*.87*Math.sin(t*5.3)+fe*(2.5*turn+.76*Math.sin(t*.74)+.4*Math.sin(t*1.48))*(1-root)+5*root*sideSign)+(sz?1.5*sz:0);
  const suckOn=step==='suck'&&tau>.9&&tau<5.9,vent=s.resp===3;
  const bite=suckOn&&s.suck===2&&tau>2.57&&tau<3.24;
  // The rhythm starts after contact. Weak bursts have longer silent gaps,
@@ -1303,7 +1529,7 @@ function animateExam(s,step,t,tau,T,coma){
  const mxLip=200+.64*roll+.69*gz;
  const myLip=159+HDY-24.23*HS+bob+.95*pulse;
  const seal=inside*(s.suck===1?1:s.suck===2?.44:0);
- const squeeze=bite?.74:1-.09*pulse-.17*seal,ang=-56,fingerScale=.68;
+ const squeeze=bite?.74:1-.09*pulse-.17*seal,ang=-47-3*approach+1.16*pulse,fingerScale=.75;
  show(E.oralSeal,opening>.01&&!useS);show(E.lipEdge,opening>.01&&!useS);
  for(const e of [E.oralSeal,E.lipEdge]){
   e.setAttribute('transform',`translate(${mxLip} ${myLip}) scale(${(.96-.16*inside-.045*pulse-.044*seal)*HS/.9} ${squeeze*opening*HS/.9})`);
@@ -1314,37 +1540,63 @@ function animateExam(s,step,t,tau,T,coma){
   place(E.sooth,mix(226,mxLip,approach),mix(190,myLip+2*(1-inside),approach),-13*(1-approach),1,.94-.045*pulse);
   E.sooth.style.opacity=Math.min(1,approach*4)
  }
- const pOn=oral?(useS?0:approach):stim;show(E.hP,pOn>.01);
+ // A light stroke starts at the lateral cheek. Draw the hand away
+ // before the infant brings its own hand up to the face.
+ const stroke=cheek?(sm(since,0,.29)-sm(since,.76,1.22)):0;
+ const pOn=oral?(useS?0:approach):cheek?stroke:stim;show(E.hP,pOn>.01);
  if(pOn>.01){
   if(oral){
    // Advance along the finger's own axis, keeping its entry point anchored at the lips.
-   const travel=inside*(19+2.2*pulse);
+   const travel=inside*(16.8+1.6*pulse);
    const dx=-Math.sin(ang*D)*fingerScale,dy=Math.cos(ang*D)*fingerScale;
    place(E.hP,mix(266,mxLip,approach)-dx*travel,mix(184,myLip,approach)-dy*travel-.7*seal,ang,1,fingerScale);
-   const cut=travel-3.2-1.15*inside-2.05*seal;
-   E.lipCut.setAttribute('d',`M-60 ${cut}H-5.5Q0 ${cut-.38*inside} 6.5 ${cut+3.95*inside}H60V240H-60Z`)
+   const cut=travel-1.7-1.14*inside-.86*seal;
+   E.lipCut.setAttribute('d',`M-60 ${cut}H-5.5Q0 ${cut-.38*inside} 6.5 ${cut+3.95*inside}H65V450H-60Z`)
   }else{
-   E.lipCut.setAttribute('d','M-60 -20H60V285H-60Z');
-   const fx=out[sideKey].F[0],fy=out[sideKey].F[1]+2,fl=tau>.95&&tau<1.3?3*Math.sin((tau-.95)*40):0;
-   place(E.hP,mix(fx+sideSign*46,fx,pOn)-sideSign*fl,mix(fy+60,fy,pOn)-fl,-sideSign*36,-sideSign,.88)
+   E.lipCut.setAttribute('d','M-60 -20H65V450H-60Z');
+   if(cheek){
+    const u=sm(since,.26,.81),cx=200+roll*.82+.66*gz;
+    place(E.hP,cx+sideSign*(30-12*u+77*(1-stroke)),128+bob+8*u+27*(1-stroke),
+      -sideSign*(68-6*u),-sideSign,.76)
+   }else{
+   const fx=out[sideKey].F[0],fy=out[sideKey].F[1]+2,fl=3.2*(sm(tau,.94,1.055)-sm(tau,1.055,1.185));
+   place(E.hP,mix(fx+sideSign*46,fx,pOn)-sideSign*fl,mix(fy+60,fy,pOn)-fl,-sideSign*(32+5*pOn+fl),-sideSign,.79)
+   }
   }
   E.hP.style.opacity=Math.min(1,pOn*3)
  }
  const rp=step=='observe'?sm(tau,1,1.05)*(1-sm(tau,1.05,1.6)):0;show(E.rip,rp>.01);if(rp>.01){E.rip.setAttribute('cx',out[sideKey].F[0]);E.rip.setAttribute('cy',out[sideKey].F[1]);E.rip.setAttribute('r',6+22*sm(tau,1,1.6));E.rip.style.opacity=rp}
  const gOn=step=='tone'?hold:0;show(E.hG,gOn>.02);
- if(E.hG2)show(E.hG2,gOn>.02&&ph==2);if(E.hK)show(E.hK,gOn>.02&&ph==1);
- if(gOn>.02){const off=(1-gOn)*50;
+ const comfort=contact?.kind==='chest'?sm(since,0,.42)-sm(since,1.86,2.53):0;
+ if(E.hG2)show(E.hG2,(gOn>.02&&ph==2)||comfort>.01);
+ if(comfort>.01){
+  const drift=(1-comfort)*105;
+  place(E.hG2,203+out.rib+drift,223+.78*rs+.42*drift,-57+2*rs,-1,.81);
+  E.hG2.style.opacity=Math.min(1,comfort*2.5)
+ }
+ if(E.hK)show(E.hK,gOn>.02&&ph==1);
+ if(gOn>.02){const off=(1-gOn)*56;
+  const sec=tau-5*ph,letGo=T===1||T===2?4.45:3.43;
+  const gripIndex=Math.round(6*(sm(sec,.52,.96)-sm(sec,letGo,letGo+.29)));
+  const ref=gripIndex<gripStage?'#glove-wrap'+gripIndex:'#glove-grasp';
+  if(E.hG.firstElementChild.getAttribute('href')!==ref)E.hG.firstElementChild.setAttribute('href',ref);
   // Scarf sign: one hand only. It takes the elbow from the outer side and nudges it toward the midline and, if the
   // arm lets it, across. Popliteal angle and heel to ear: this hand takes the leg at the ankle.
   // (for the popliteal angle its fingertips sit behind the ankle, clear of the knee that the other hand is holding)
-  if(ph==0)place(E.hG,out.L.El[0]-9-off,out.L.El[1]+3,82,-1,.8);else place(E.hG,out.L.A[0]-off-(ph==1?13:0),out.L.A[1]+6,96,-1,.8);
+  if(ph==0)place(E.hG,out.L.El[0]-10-off,out.L.El[1]+3,77+8*sc+1.4*nudge,-1,.79);
+  else place(E.hG,out.L.A[0]-off-(ph==1?10:6),out.L.A[1]+5,89+8*pop-11*heel,-1,.8);
   E.hG.style.opacity=Math.min(1,gOn*2);
   // Popliteal angle: the other hand reaches across the abdomen and holds the knee, fingers over it and thumb
   // beside it, keeping the thigh on the abdomen while the leg is extended. It leaves the outer side free.
-  if(E.hK&&ph==1){place(E.hK,out.L.K[0]+off,out.L.K[1]+off*.14,8,1,.72);E.hK.style.opacity=Math.min(1,gOn*2)}
+  if(E.hK&&ph==1){place(E.hK,out.L.K[0]+off+11,out.L.K[1]+off*.14,-79-7*pop,1,.76);E.hK.style.opacity=Math.min(1,gOn*2)}
   // Heel to ear: the other hand steadies the pelvis on the nappy.
-  if(E.hG2&&ph==2){place(E.hG2,215+off*.5,292+ty+off,-6,1,.78);E.hG2.style.opacity=Math.min(1,gOn*2)}}
- const mOn=step=='moro'?hold:0;show(E.under,mOn>.02);if(mOn>.02){const o=(1-mOn)*38;place(E.hM0,170-o,158+ty-o,151,1,.84);place(E.hM1,230+o,158+ty-o,-151,-1,.84);E.under.style.opacity=Math.min(1,mOn*2)}
+  if(E.hG2&&ph==2){place(E.hG2,216+off*.5,289+ty+off,-15,-1,.74);E.hG2.style.opacity=Math.min(1,gOn*2)}}
+ const mOn=step==='moro'?hold:0;show(E.under,mOn>.02);
+ if(mOn>.02){
+  const o=(1-mOn)*38,anchor=148+ty-o-3*support+2*drop,angle=144+9*mOn-4*support;
+  place(E.hM0,176.5-o,anchor,angle,1,.81);
+  place(E.hM1,223.5+o,anchor,-angle,-1,.81);E.under.style.opacity=Math.min(1,mOn*2)
+ }
  show(E.midl,ph==0);show(E.elb,ph==0&&hold>.05);if(ph==0){E.elb.setAttribute('cx',out.L.El[0]);E.elb.setAttribute('cy',out.L.El[1])}
  show(E.inset,ph==1||ph==2);E.inX.style.fontSize=ph==2?'10.5px':'13px';
  if(ph==2){ // side view of heel to ear: a straightened leg lifted from the hip, and what the heel reaches
@@ -1524,5 +1776,3 @@ new Promise((resolve,reject)=>{faceAtlas.onload=resolve;faceAtlas.onerror=reject
 </script>
 </body>
 </html>
-
-

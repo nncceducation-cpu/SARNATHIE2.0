@@ -55,7 +55,7 @@ header p{margin:6px 0 0;color:var(--mute);font-weight:600}
 <style>
 .stage{padding:14px;position:sticky;top:8px}
 @media (max-width:860px){.stage{position:static}}
-#baby{display:block;width:100%;max-width:380px;margin:0 auto}
+#baby{position:relative;display:block;width:100%;max-width:380px;margin:0 auto}
 .so,.sk{stroke:var(--edge);stroke-width:1.1}.sk{fill:var(--sk2)}.mot{opacity:var(--mot);pointer-events:none}
 .fe{stroke:var(--edge);stroke-width:7.8;stroke-linecap:round}.ff{stroke:var(--sk2);stroke-width:5.6;stroke-linecap:round}
 .cr{fill:none;stroke:var(--edge);stroke-width:1.1;stroke-linecap:round}.s1{stop-color:var(--sk1)}.s2{stop-color:var(--sk2)}.s3{stop-color:var(--sk3)}
@@ -77,7 +77,7 @@ header p{margin:6px 0 0;color:var(--mute);font-weight:600}
 #vHR{color:#4ade80}#vSP{color:#5cc8ff}#vRR{color:#ffd166}
 </style>
 <style>
-#hP,#hG,#hG2,#hK,#under{filter:drop-shadow(1.4px 2.3px 2.2px #402f2b2d)}
+#heelThumb,#kneeThumb{filter:drop-shadow(.6px 1.1px .85px #35211965)}#hP,#hG,#hG2,#hK,#under{filter:drop-shadow(1.4px 2.3px 2.2px #402f2b2d)}
 .stage .desk #stripButton{color:#d5e8eb;background:transparent;border:0;padding:0 1px;font-size:11px;font-weight:500;float:right}
 .stage .desk .mon.expanded{display:block}
 .stage .mon.expanded .traces canvas{height:155px}
@@ -178,7 +178,7 @@ body:not(.bedside) #transport{bottom:5px}
 <section class="card stage">
 <div id="cot">
 <div id="cameraBar" aria-label="Camera"><button data-camera="whole" aria-pressed="true">Full body</button><button data-camera="detail">Face</button><button data-camera="lower">Legs</button></div>
-<svg id="baby" style="visibility:hidden" viewBox="24 40 352 387" role="img" aria-label="Animated newborn demonstrating the current examination findings"></svg>
+<div id="baby" style="visibility:hidden" role="img" aria-label="Animated newborn demonstrating the current examination findings"></div>
 <div id="transport"><button id="pause" aria-pressed="false">Ⅱ &nbsp; Pause</button><button id="slow" aria-pressed="false">0.5×</button><button id="restart" title="Repeat this manoeuvre">↺ Replay</button></div>
 </div>
 <section class="desk">
@@ -201,7 +201,6 @@ body:not(.bedside) #transport{bottom:5px}
 <div class="simnote">Illustrated simulation for clinician review</div></section>
 <button id="jumpScore">Go to scoring table ↓</button>
 </section>
-
 <div id="scorePanel">
 <style>
 .res{padding:16px;display:grid;gap:12px;--band:var(--ok)}
@@ -209,7 +208,6 @@ body:not(.bedside) #transport{bottom:5px}
 #sub{margin:4px 0 0;font-size:14.5px}
 #cats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 @media (max-width:560px){#cats{grid-template-columns:repeat(3,1fr)}}
-
 #cats b{display:block;font:800 20px/1.1 Fraunces,serif;color:var(--ink)}
 #cats button.c2{border-color:var(--mid);background:rgba(221,122,30,.13)}#cats .c2 b{color:var(--mid)}
 #cats button.c3{border-color:var(--low);background:rgba(210,69,69,.13)}#cats .c3 b{color:var(--low)}
@@ -389,7 +387,6 @@ details{font-size:13px;color:var(--mute)}details summary{cursor:pointer;font-wei
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mttl" hidden><div class="box"><h3 id="mttl">⚠ Unusual combination</h3><div id="mtxt"></div><div class="btns"><button id="mback">Go back and revise</button><button id="mov">Override and keep it</button></div></div></div>
 <svg width="0" height="0" style="position:absolute"><defs><clipPath id="mec"><ellipse cx="32" cy="20" rx="16" ry="10"/></clipPath><clipPath id="ec"><ellipse rx="9.5" ry="7.2"/></clipPath><clipPath id="pc"><ellipse rx="34" ry="24"/></clipPath></defs></svg>
 </main>
-
 <script>
 const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
 const ITEMS=[
@@ -424,7 +421,6 @@ const STG=[['Normal examination','--ok'],['Mild encephalopathy','--mild'],['Mode
 function catCodes(s){return [s.loc,s.act,s.post,s.tone,Math.max(s.suck,s.moro),Math.max(s.hr,s.resp,s.pup)]}
 function stage(s){const c=catCodes(s),nM=c.filter(x=>x==2).length,nS=c.filter(x=>x==3).length,n=nM+nS;
  const g=n>=3?(nS>nM||(nS==nM&&s.loc==3)?3:2):(n>=1||(s.loc==1&&s.v.loc!='alert')?1:0);return{g,n,nM,nS,c}}
-
 
 /* ---------- consistency rules: findings that cannot coexist ---------- */
 const OPTS={loc:[[1,'alert'],[1,'hyper'],[1,'irrit'],[2],[3]],act:[[1],[2],[3]],post:[[1],[2,'distal'],[2,'ext'],[2,'frog'],[3,'decer'],[3,'decort']],tone:[[1],[2],[3,'a'],[3,'b']],suck:[[1],[2],[3]],moro:[[1],[2],[3]],hr:[[1],[2],[3]],resp:[[1],[2],[3,'a'],[3,'b']],pup:[[1],[2],[3,'fixed'],[3,'var'],[3,'skew']]};
@@ -490,7 +486,6 @@ function pick(k,c,v){const prev=clone(S);if(k==='loc')delete S.quietAlert;if(S[k
 function goBack(){pending=null}
 function override(){if(!pending)return;pending.hits.forEach(i=>allow.add(i));S=clone(pending.intent);notes=repair(S,pending.k,pending.lv);pending=null}
 function clearOverride(){allow=new Set();pending=null;notes=repair(S,'hr',false)}
-
 /* ---------- table icons ---------- */
 function mini(k,c){
  if(['loc','act','post','tone','suck','moro','resp'].includes(k))return '<span class="examClip" aria-hidden="true"></span>';const P='#f6b5a4',I='#4a2b36',col=['#2a9d68','#dd7a1e','#d24545'][c-1],mir=p=>p.split(' ').map(q=>{const[x,y]=q.split(',');return 64-x+','+y}).join(' ');
@@ -509,7 +504,6 @@ function mini(k,c){
  if(k=='pup'){const eye=(x,r,cls)=>`<ellipse cx="${x}" cy="21" rx="12" ry="9" fill="#fff" stroke="${I}" stroke-width="1.5"/><circle cx="${x}" cy="21" r="7.5" fill="#55627a"/><circle class="pu ${cls}" cx="${x}" cy="21" r="${r}" fill="#0b0d12"/>`;
   b=eye(18,[4.6,2.2,6.3][c-1],['ppA','ppB',''][c-1])+eye(46,[4.6,2.2,6.3][c-1],['ppA','ppB',''][c-1])+`<circle class="lt" cx="32" cy="6" r="4" fill="#ffd84d"/>`}
  return `<svg class="m" viewBox="0 0 64 40" aria-hidden="true">${b}</svg>`}
-
 /* ---------- static UI ---------- */
 $('tbl').innerHTML='<button id="scoreStatus" class="h" title="Go to score summary"></button>'+[['Normal / mild','--ok'],['Moderate','--mid'],['Severe','--low']].map((h,i)=>`<div class="h" style="background:var(${h[1]})">${h[0]} · code ${i+1}</div>`).join('')+
  ITEMS.map((it,ix)=>(ix==0||ITEMS[ix-1].cat!=it.cat?`<div id="section${it.cat}" class="cat">${it.cat+1}. ${CATS[it.cat]}</div>`:'')+
@@ -518,7 +512,6 @@ $('tbl').innerHTML='<button id="scoreStatus" class="h" title="Go to score summar
 $('nav').innerHTML=PRESET.map((p,i)=>`<button data-i="${i}"><b>${p.t}</b><small>${p.d}</small></button>`).join('')+`<button data-i="-2"><b>Test yourself</b><small>${QUIZ.length} unscored cases</small></button>`;
 const STEPS=[['observe','Observe'],['tone','Tone'],['suck','Suck'],['moro','Moro'],['pupils','Pupils']];
 $('cats').innerHTML=CSHORT.map((c,i)=>`<button id="cat${i}" data-cat="${i}" title="Go to ${CATS[i]}">${c}<b>1</b></button>`).join('');
-
 /* ---------- state ---------- */
 let S=JSON.parse(JSON.stringify(PRESET[0].s)),pi=0,step='observe',stepT0=0,auto=false,quiz=null;
 let simMs=0,rate=1,frozen=false,touchState=null,camera='whole',hints=false;
@@ -602,7 +595,6 @@ $('note').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearOverr
 $('mov').onclick=()=>{override();render()};$('mback').onclick=()=>{goBack();render()};
 addEventListener('keydown',e=>{if(pending&&e.key=='Escape'){goBack();render()}});
 $('tbl').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList.contains('cell')){e.preventDefault();pickCell(e.target)}};
-
 /* ---------- the newborn rig ---------- */
 // Anatomical glove surfaces are built once in local hand coordinates.
 // The depth at each point is retained for contact beneath the baby's fingers.
@@ -618,6 +610,8 @@ function buildGlove(form){
  const center=point?15:0;
  // Straight digits on approach, flexion at the PIP and DIP joints on
  // contact. The opposing thumb comes around the side of the limb.
+ const near=!point&&!support&&!flat?new Uint8Array(W*112*S):null;
+ let thumbPass=false;
  const closing=form.startsWith('wrap')?Number(form.slice(4))/6:1;
  const knuckle=point?55:support?16:flat?23:19;
  const wrist=knuckle+56;
@@ -629,6 +623,7 @@ function buildGlove(form){
    for(let i=i0;i<=i1;i++){
     const u=row-((L+i/S-x)/rx)**2;if(u<=0)continue;
     const n=j*W+i,d=h+rz*Math.sqrt(u),gap=Math.abs(d-z[n]);
+    if(thumbPass&&d>z[n])near[n]=255;
     z[n]=Math.max(d,z[n])+(gap<soft?(soft-gap)**2/(4*soft):0)
    }
   }
@@ -692,27 +687,31 @@ function buildGlove(form){
    tube([[x,y+4,h,r],[x+2,y-9,h+1.1,r*.95],[px+4,py+9,2.8,r],
     [px,py,1.1,r*.92],[px-4,py-2,-4.1,r*.82]],1.1);
   }else{
+   const fold=flat||support?0:closing;
    const fan=(j-1.5)*(support?1.5:flat?2.6:mix(3.4,1.42,closing));
    const fullLength=[39,44,41,31][j],lengthLost=[14,15,15,11][j];
    const flex=Math.sin(.5*Math.PI*closing);
    const len=flat||support?fullLength:fullLength-lengthLost*(1-Math.cos(.5*Math.PI*closing));
    const depth=flat?0:support?6:2-9*flex;
-   tube([[x,y+3,h,r*1.05],[x+.42*fan,y-len*.36,5.3,r*.93],[x+.54*fan,y-len*.5,5.5,r],
-    [x+.75*fan,y-len*.72,3.5+depth*.39,r*.85],[x+.82*fan,y-len*.79,2+depth*.59,r*.88],
-    [x+fan,y-len,depth,r*.79]],1.15);
+   // The middle and distal phalanges curl back under the limb as the palm closes.
+   const inward=[-1,1,5,10][j]*fold,reach=[0,1,5,8][j]*fold;
+   tube([[x,y+3,h,r*1.05],[x+.42*fan,y-len*.36,5.3,r*.93],[x+.54*fan-.14*inward,y-len*.5,5.5,r],
+    [x+.75*fan-.38*inward,y-len*.72-.55*reach,3.5+depth*.39,r*.85],[x+.82*fan-.6*inward,y-len*.79-.72*reach,2+depth*.59,r*.88],
+    [x+fan-inward,y-len-reach,depth,r*.79],[x+fan-1.32*inward,y-len-reach+6*fold,depth-8*fold,r*.76]],1.15);
   }
  }
+ thumbPass=!!near;
  if(point){
   tube([[nu-10,wrist-13,-1,10.2],[nu-20,wrist-26,2.5,10.2],[-14,knuckle+21,4,8.75],
     [-18.7,knuckle+13,3.2,7.7],[-17.4,knuckle+9,3.3,7.75],
     [-13.5,knuckle+3,3.5,7.32],[-8,knuckle-.25,2.1,6.53]],2.3);
  }else if(hook){
   tube([[-15,wrist-21,2,10.6],[-24,knuckle+18,5,9.5],[-30,knuckle+5,6,8.5],
-    [-29,knuckle-6,5,7.52],[-23,knuckle-12,3,6.65]],2.5);
+    [-28,5,9,7.52],[-19,-4,12,6.9]],2.5);
  }else{
-  const thumb=flat?[-38,7,1]:support?[-33,-4,9]:[mix(-43,-25,closing),mix(8,-6,closing),mix(1,10,closing)];
+  const thumb=flat?[-38,7,1]:support?[-33,-4,9]:[mix(-43,-15,closing),mix(8,-4,closing),mix(1,15,closing)];
   tube([[-12,wrist-14,-1,10.4],[-20,wrist-24,1,10.4],[-27,knuckle+21,3,9.2],
-   [-33,knuckle+8,4.7,7.9],[thumb[0]-1,thumb[1]+9,thumb[2]-1.5,7.5],[...thumb,6.55]],2.3);
+   [-33,knuckle+8,4.7,7.9],[thumb[0]-(flat||support?1:1+8*closing),thumb[1]+9,thumb[2]-1.5,7.5],[...thumb,6.55]],2.3);
  }
  // Wrinkles over the knuckles, tendons, and the rolled edge of the cuff.
  const g=(v,s)=>Math.exp(-v*v/(s*s));
@@ -763,7 +762,7 @@ function buildGlove(form){
   pix[q+3]=255;
  }
  ctx.putImageData(img,0,0);
- return {cv,z,S,L,T,W,H,pixels:pix}
+ return {cv,z,S,L,T,W,H,pixels:pix,near}
 }
 function gloveImage(form){
  const a=buildGlove(form);
@@ -772,6 +771,7 @@ function gloveImage(form){
  const ref=document.createElementNS(ns,'image');
  for(const [k,v] of Object.entries({id,x:a.L,y:a.T,width:a.W/a.S,height:a.H/a.S,href:a.cv.toDataURL('image/png')}))ref.setAttribute(k,v);
  document.getElementById('gloveModels').appendChild(ref);
+ if(a.near)addThumb(a,id,ref);
  return '<use href="#'+id+'"/>'
 }
 // Reuse the same set of projected hand shapes in all scoring clips.
@@ -787,7 +787,8 @@ function scheduleGrip(){
 }
 scheduleGrip();
 const hPoint=gloveImage('point'),hGrasp=gloveImage('grasp'),hSupport=gloveImage('support'),hSteady=gloveImage('steady'),hHold=gloveImage('knee');
-$('baby').innerHTML=`<defs><linearGradient id="GL" x1="0" x2="1" y1="0" y2=".11"><stop stop-color="#4f94c0"/><stop offset=".18" stop-color="#84bde2"/><stop offset=".39" stop-color="#a2d5ed"/><stop offset=".81" stop-color="#72add6"/><stop offset="1" stop-color="#397ba8"/></linearGradient>
+const scene=document.createElementNS('http://www.w3.org/2000/svg','svg');
+scene.innerHTML=`<defs><linearGradient id="GL" x1="0" x2="1" y1="0" y2=".11"><stop stop-color="#4f94c0"/><stop offset=".18" stop-color="#84bde2"/><stop offset=".39" stop-color="#a2d5ed"/><stop offset=".81" stop-color="#72add6"/><stop offset="1" stop-color="#397ba8"/></linearGradient>
 <radialGradient id="linen" cx=".47" cy=".41" r=".73"><stop stop-color="#fffdf9"/><stop offset=".68" stop-color="#f1f2e9"/><stop offset="1" stop-color="#d4e0d9"/></radialGradient>
 <pattern id="muslin" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5h5M.5 0v5" fill="none" stroke="#65785d" stroke-opacity=".047" stroke-width=".45"/><path d="M2 2h1.3v1.4H2z" fill="#fff" opacity=".4"/></pattern>
 <radialGradient id="cushion"><stop stop-color="#704837" stop-opacity=".19"/><stop offset="1" stop-color="#675547" stop-opacity="0"/></radialGradient></defs>
@@ -808,21 +809,20 @@ $('baby').innerHTML=`<defs><linearGradient id="GL" x1="0" x2="1" y1="0" y2=".11"
 <g id="sooth"><ellipse cx="0" cy="0" rx="19" ry="12" fill="#7fd1c7" stroke="#3a9d90" stroke-width="1.4"/><circle cx="-11" cy="0" r="2" fill="#3a9d90" opacity=".6"/><circle cx="11" cy="0" r="2" fill="#3a9d90" opacity=".6"/><circle cx="0" cy="1" r="8" fill="none" stroke="#3a9d90" stroke-width="3.2"/><circle cx="0" cy="1" r="3.4" fill="#a8e3db" stroke="#3a9d90"/></g>
 <g id="suckw" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linecap="round"><path d="M176 152q-7 6-4 14M166 148q-11 10-6 24"/></g>
 <text id="biteT" x="150" y="150" text-anchor="end">bite</text>
-<circle id="elb" r="4.5" fill="var(--acc)" stroke="#fff" stroke-width="1.5"/>
 </g>
 <defs><clipPath id="lipClip" clipPathUnits="userSpaceOnUse"><path id="lipCut" d="M-60 -20H65V450H-60Z"/></clipPath></defs>
 <g id="oralSeal"><ellipse rx="8.5" ry="5.1" fill="#bf655d"/><ellipse rx="6.35" ry="3.85" fill="#642d33"/></g>
 <g id="hP"><g clip-path="url(#lipClip)">${hPoint}</g></g>
-<g id="lipEdge"><path d="M-8 -.8Q-4 -4.6 0 -3.3Q4 -4.6 7 -.6" stroke="#ba655c" stroke-width="1.65" stroke-linecap="round" fill="none"/><path d="M-7.9 0Q-6.2 4.4 .2 4.1" fill="none" stroke="#e28a7c" stroke-linecap="round" stroke-width="1.6"/></g><g id="hG">${hGrasp}</g>
+<g id="lipEdge"><path d="M-8 -.8Q-4 -4.6 0 -3.3Q4 -4.6 7 -.6" stroke="#ba655c" stroke-width="1.65" stroke-linecap="round" fill="none"/><path d="M-7.9 0Q-6.2 4.4 .2 4.1" fill="none" stroke="#e28a7c" stroke-linecap="round" stroke-width="1.6"/></g><g id="hG">${hGrasp}</g><g id="hK">${hHold}</g>
 <foreignObject id="heelTop" width="136" height="136" style="display:none;pointer-events:none"><canvas xmlns="http://www.w3.org/1999/xhtml" id="heelCanvas" style="display:block;width:136px;height:136px"></canvas></foreignObject>
-<defs><clipPath id="graspThumb"><path d="M-53 -19H-26Q-17 -18 -18 -5L-24 18L-19 48H-53Z"/></clipPath></defs>
-<g id="hK">${hHold}</g><g id="heelThumb"><g clip-path="url(#graspThumb)">${hGrasp}</g></g><g id="hG2">${hSteady}</g>
-<circle id="rip" fill="none" stroke="var(--acc)" stroke-width="3"/>
+<g id="kneeThumb"><use href="#glove-knee-near"/></g>
+<g id="heelThumb"><use href="#glove-grasp-near"/></g><g id="hG2">${hSteady}</g>
+<circle id="elb" r="2.85" fill="var(--acc)" stroke="#fff" stroke-width="1.35"/><circle id="rip" fill="none" stroke="var(--acc)" stroke-width="3"/>
 <g id="inset" transform="translate(286 16)"><rect width="104" height="86" rx="12" fill="var(--card)" stroke="var(--line)"/><text x="52" y="15" text-anchor="middle" style="fill:var(--mute);font-size:9.5px">side view</text>
 <circle cx="14" cy="64" r="9" fill="var(--sk2)" stroke="var(--edge)"/><path id="inBody" fill="none" d="M22 64H63" stroke="var(--sk2)" stroke-width="13" stroke-linecap="round"/>
 <g id="inNavel"><path stroke="var(--mute)" stroke-dasharray="2 2.5" opacity=".65" d="M48 21V57"/><circle cx="48" cy="57" r="1.9" fill="var(--edge)"/></g>
 <path id="inFoot" stroke="var(--edge)" fill="none" stroke-width="4.9" stroke-linecap="round"/><path id="inT" stroke="var(--sk2)" stroke-width="9" stroke-linecap="round"/><path id="inS" stroke="var(--sk2)" stroke-width="7" stroke-linecap="round"/><path id="inA" fill="none" stroke="var(--acc)" stroke-width="1.6"/><text id="inX" x="98" y="80" text-anchor="end" style="font-size:13px">90°</text></g>`;
-let E={};document.querySelectorAll('#baby [id]').forEach(e=>E[e.id]=e);
+let E={};scene.querySelectorAll('[id]').forEach(e=>E[e.id]=e);
 document.querySelector('#ec ellipse').setAttribute('rx',8);document.querySelector('#ec ellipse').setAttribute('ry',5.4);
 const D=Math.PI/180,sm=(x,a,b)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const dir=(a,s)=>[s*Math.sin(a*D),Math.cos(a*D)];
@@ -878,25 +878,26 @@ function makeSurface(canvas,scale){
  const W=canvas.width=Math.round(400*scale),H=canvas.height=Math.round(436*scale),ctx=canvas.getContext('2d'),frame=ctx.createImageData(W,H),pix=frame.data;
  const depth=new Float32Array(W*H),mat=new Uint8Array(W*H),tone=new Float32Array(W*H);
  const min=Math.min,max=Math.max,sqrt=Math.sqrt,abs=Math.abs;
- // Bit 7 tracks the visible surface of the examined shin and foot.
+ // Bit 7 marks only visible pixels of the limb cradled by the examiner.
  // This lets the same lit pixels appear in front of the supporting glove.
  let mark=0,heelCtx,heelFrame,heelRGBA;
  const rgba=new Uint32Array(pix.buffer),N=Math.round(136*scale);
  function paintHeel(p){
-  if(!p.heelLayer){if(E.heelTop.style.display!=='none')show(E.heelTop,false);return}
+  if(!p.heelLayer&&!p.armLayer){if(E.heelTop.style.display!=='none')show(E.heelTop,false);return}
   if(!heelCtx){
    const c=E.heelCanvas;c.width=c.height=N;
    heelCtx=c.getContext('2d');heelFrame=heelCtx.createImageData(N,N);
    heelRGBA=new Uint32Array(heelFrame.data.buffer)
   }
-  const x=max(0,min(W-N,Math.round(p.A[0]*scale)-Math.floor(N/2)));
-  const y=max(0,min(H-N,Math.round(p.A[1]*scale)-Math.floor(N/2)));
+  const center=p.armLayer?p.El:p.A;
+  const x=max(0,min(W-N,Math.round(center[0]*scale)-Math.floor(N/2)));
+  const y=max(0,min(H-N,Math.round(center[1]*scale)-Math.floor(N/2)));
   for(let j=0;j<N;j++){
    let q=(y+j)*W+x;
    for(let i=0;i<N;i++,q++)heelRGBA[j*N+i]=(mat[q]&128)?rgba[q]:0
   }
   heelCtx.putImageData(heelFrame,0,0);
-  if(E.heelTop===E.heelCanvas)E.heelCanvas.style.transform=`translate(${x/scale}px,${y/scale}px)`;else{E.heelTop.setAttribute('x',x/scale);E.heelTop.setAttribute('y',y/scale)}
+  E.heelCanvas.style.transform=`translate(${x/scale}px,${y/scale}px)`;
   show(E.heelTop,true)
  }
  function ball(x,y,z,a,b,c,m=1,r=0,k=2.1){
@@ -1107,8 +1108,9 @@ function makeSurface(canvas,scale){
    ball(k[0],k[1],k[2]+3,12.6,12.7,11.1,1,5,3.9);
    foot(p,side);mark=0;
    const shoulder=[200+out.rib+side*38.5,p.s3[1]+1.5,13+24*p.reach-side*25*out.tilt],e=p.e3;
+   mark=p.armLayer?128:0;
    sweep(shoulder,e,[13,13.5,13.4,12.8,12,11.3]);
-   sweep(e,p.w3,[11.35,11.65,11.9,11.8,11.3,10.2,8.6,7.26,6.88,7.04]);hand(p,side);
+   sweep(e,p.w3,[11.35,11.65,11.9,11.8,11.3,10.2,8.6,7.26,6.88,7.04]);hand(p,side);mark=0;
   }
   sculptHead(f);
   const skin=[236,163,136],cloth=[241,245,245],nail=[250,192,171],glove=[118,174,212],stride=Math.max(1,Math.round(3*scale));
@@ -1276,7 +1278,6 @@ const TONE=s=>s.tone==1?0:s.tone==2?1:s.v.tone=='b'?3:2; // 0 normal, 1 hypotoni
 const SCARF=[{sh:-72,sx:5.8,el:-26},{sh:-90,sx:19,el:-20},{sh:-96,sx:30,el:-8},{sh:6,sx:0,el:-60}],POPL=[95,140,178,45];
 const HEELFLEX=[149,159,170,0],HEELABDUCT=[28,23,16,0],HEELROLL=[55,61,66,0],HEELROLLUP=[0,10,35,0];
 const HEELTO=['past umbilicus','upper chest','toward the ear','resists lift'];
-
 /* ---------- physiology signals ---------- */
 // Heart rate, breathing and oxygen saturation follow the autonomic findings of the scoring tool and, within each
 // finding, the infant's state, so that the monitor fits what the infant is doing and the stage of encephalopathy:
@@ -1433,7 +1434,6 @@ stripButton.onclick=()=>{
  stripButton.textContent=big?'Close strip':'Expand ECG';
  size();if(rhythm.beats.length)monitor(rhythm.last,rhythm.beats.at(-1).bpm,rhythm.breaths.at(-1)?.[1]||0)
 };
-
 
 /* ---------- captions ---------- */
 function caption(s,tau){const q=quiz&&!quiz.checked,c=(t,f,h)=>`<b>${t}</b> ${q?h:f}`,T=TONE(s);
@@ -1796,7 +1796,7 @@ function animateExam(s,step,t,tau,T,coma){
  }
  const fe=coma||s.seiz?0:Math.max(f,(s.loc==1?.95:.6)*br*(s.post==3?.2:1));
  // manoeuvre envelopes
- let m1=0,m2=0,ty=0,sc=0,heel=0,hold=0,ph=-1,nudge=0;
+ let m1=0,m2=0,ty=0,sc=0,heel=0,hold=0,steady=0,ph=-1,nudge=0;
  if(step==='tone'){
   ph=tau<5?0:tau<10?1:2;
   const u=tau-ph*5,lax=T===1||T===2;
@@ -1806,6 +1806,7 @@ function animateExam(s,step,t,tau,T,coma){
    sc=sm(u,.9,2.4)*(1-back)
   }else{
    const end=ph===1?3.31:3.34;
+   steady=sm(u,.06,.61)-sm(u,4.62,4.98);
    hold=sm(u,.06,.61)-sm(u,lax?4.62:end,lax?4.98:end+.28)
   }
   // scarf sign: the examiner's hand gives the elbow a few gentle nudges toward the midline once the arm is across
@@ -2032,14 +2033,17 @@ function animateExam(s,step,t,tau,T,coma){
   }
   if(sz&&i==1){if(p.arm){p.arm[1]+=10*sz;p.arm[2]-=16*sz;p.arm[3]+=10*sz}else{p.sh+=10*sz;p.el+=24*sz}p.hip+=8*sz;p.kn-=14*sz;p.open=0}
   out[k]=limb(k,sd,p);
-  if(!i)out[k].heelLayer=ph>0&&hold>.02
+  if(!i){
+   out[k].heelLayer=ph>0&&(hold>.02||ph===1&&steady>.02);
+   out[k].armLayer=ph===0&&hold>.02
+  }
  });
  // body, chest, head
  // a cry reshapes the breath; it is eased in and out over a tenth of a second so the trunk never jumps
  const cg=s.resp===3||step==='suck'||s.seiz?0:step==='observe'?cryMove:cry?1:0,cdt=t-(E.cbT===undefined?-9:E.cbT);E.cbT=t;E.cb=cdt>0&&cdt<.3?(E.cb||0)+(cg-(E.cb||0))*(1-Math.exp(-cdt/.1)):cg;
  const B=breathAt(s,t,E.cb),rs=B.rs;E.body.setAttribute('transform',`translate(0 ${ty})`);
  const primary=E.surface.id==='surface';
- if(!primary)E.surface.style.transform=ty?`translateY(${ty}px)`:'';
+ E.surface.style.transform=ty?`translateY(${ty}px)`:'';
  if(!E.drawBody){
   E.drawBody=makeSurface(E.surface,primary?mainScale:(E.portraitDetail?.9:.5));
  }
@@ -2123,44 +2127,45 @@ function animateExam(s,step,t,tau,T,coma){
   E.hP.style.opacity=Math.min(1,pOn*3)
  }
  const rp=step=='observe'?sm(tau,1,1.05)*(1-sm(tau,1.05,1.6)):0;show(E.rip,rp>.01);if(rp>.01){E.rip.setAttribute('cx',out[sideKey].F[0]);E.rip.setAttribute('cy',out[sideKey].F[1]);E.rip.setAttribute('r',6+22*sm(tau,1,1.6));E.rip.style.opacity=rp}
- const gOn=step=='tone'?hold:0;show(E.hG,gOn>.02);show(E.heelThumb,gOn>.02&&ph>0);
+ const gOn=step==='tone'?hold:0;show(E.hG,gOn>.02);show(E.heelThumb,gOn>.02);
  const comfort=contact?.kind==='chest'?sm(since,0,.42)-sm(since,1.86,2.53):0;
- if(E.hG2)show(E.hG2,(gOn>.02&&ph==2)||comfort>.01);
+ if(E.hG2)show(E.hG2,(steady>.02&&ph==2)||comfort>.01);
  if(comfort>.01){
   const drift=(1-comfort)*105;
   place(E.hG2,203+out.rib+drift,223+.78*rs+.42*drift,-57+2*rs,-1,.81);
   E.hG2.style.opacity=Math.min(1,comfort*2.5)
  }
- if(E.hK)show(E.hK,gOn>.02&&ph==1);
+ const kneeOn=ph===1&&steady>.02;
+ show(E.hK,kneeOn);show(E.kneeThumb,kneeOn);
+ if(kneeOn){
+  const off=(1-steady)*56;
+  place(E.hK,out.L.K[0]-off-6,out.L.K[1]+off*.14-8,94,-1,.71);
+  frontDigit(E.hK,E.kneeThumb,steady)
+ }
+ if(ph===2&&steady>.02){
+  // Set the palm, not the fingertips, on the pelvis.
+  const off=(1-steady)*60;
+  place(E.hG2,206+out.pel+off*.62,250+ty+off,-24,1,.75);
+  E.hG2.style.opacity=Math.min(1,steady*2)
+ }
  if(gOn>.02){const off=(1-gOn)*56;
   const sec=tau-5*ph,letGo=ph===0?(T===1||T===2?4.45:3.43):T===1||T===2?4.55:3.25;
-  const gripIndex=Math.round(6*(sm(sec,ph===0?.52:.23,ph===0?.96:.68)-sm(sec,letGo,letGo+.29)));
+  const gripIndex=Math.round(6*Math.max(0,Math.min(1,sm(sec,ph===0?.52:.23,ph===0?.88:.61)-sm(sec,letGo,letGo+.29))));
   const ref=gripIndex<gripStage?'#glove-wrap'+gripIndex:'#glove-grasp';
   if(E.hG.firstElementChild.getAttribute('href')!==ref)E.hG.firstElementChild.setAttribute('href',ref);
-  // Scarf sign: one hand only. It takes the elbow from the outer side and nudges it toward the midline and, if the
-  // arm lets it, across. Popliteal angle and heel to ear: this hand takes the leg at the ankle.
-  // (for the popliteal angle its fingertips sit behind the ankle, clear of the knee that the other hand is holding)
-  if(ph==0)place(E.hG,out.L.El[0]-10-off,out.L.El[1]+3,77+8*sc+1.4*nudge,-1,.79);
-  else{
-   // The palm supports the heel from behind. Only the opposing thumb
-   // crosses the inside of the ankle as the grip closes.
-   const fromRight=ph===1;
-   const sign=fromRight?-1:1;
-   const {A,K}=out.L,align=sm((K[1]-A[1])/46,-.9,.85);
-   const angle=fromRight?57+12*align:91-25*align;
-   const x=mix(A[0],K[0],.3),y=mix(A[1],K[1],.3)+(fromRight?6*(1-align):0);
-   // The thumb follows the distal shin, leaving the calcaneus and toes clear.
-   place(E.hG,x+sign*(19.5*Math.cos(angle*D)-4.7*Math.sin(angle*D)-off),y+19.5*Math.sin(angle*D)+4.7*Math.cos(angle*D),sign*angle,sign,.78);
-   E.heelThumb.setAttribute('transform',E.hG.getAttribute('transform'));
-   E.heelThumb.firstElementChild.firstElementChild.setAttribute('href',ref);
-   E.heelThumb.style.opacity=Math.min(1,gOn*2)
+  if(E.heelThumb.firstElementChild.getAttribute('href')!==ref+'-near')E.heelThumb.firstElementChild.setAttribute('href',ref+'-near');
+  const {A,K,El,W}=out.L;
+  // Seat the closed thumb pad at a joint-relative point. The palm and
+  // fingers curl beneath the visible limb while the thumb comes over it.
+  if(ph===0){
+   gripAt(E.hG,mix(El[0],W[0],.07)-off,El[1]-2,69-19*sc+1.4*nudge,1,.8)
+  }else{
+   const sign=ph===1?-1:1,align=sm((K[1]-A[1])/46,-.9,.85);
+   const angle=ph===1?-57-12*align:91-25*align;
+   gripAt(E.hG,mix(A[0],K[0],.13)-sign*off,mix(A[1],K[1],.13),angle,sign,.78)
   }
-  E.hG.style.opacity=Math.min(1,gOn*2);
-  // Popliteal angle: the other hand reaches across the abdomen and holds the knee, fingers over it and thumb
-  // beside it, keeping the thigh on the abdomen while the leg is extended. It leaves the outer side free.
-  if(E.hK&&ph==1){place(E.hK,out.L.K[0]-off-14,out.L.K[1]+off*.14-3,90,-1,.69);E.hK.style.opacity=Math.min(1,gOn*2)}
-  // Heel to ear: the other hand steadies the pelvis on the nappy.
-  if(E.hG2&&ph==2){place(E.hG2,215+off*.5,292+ty+off,-6,1,.78);E.hG2.style.opacity=Math.min(1,gOn*2)}}
+  frontDigit(E.hG,E.heelThumb,gOn)
+ }
  const mOn=step==='moro'?hold:0;show(E.under,mOn>.02);
  if(mOn>.02){
   const o=(1-mOn)*38,anchor=148+ty-o-3*support+2*drop,angle=144+9*mOn-4*support;
@@ -2170,7 +2175,7 @@ function animateExam(s,step,t,tau,T,coma){
  show(E.midl,ph==0);show(E.elb,ph==0&&hold>.05);if(ph==0){E.elb.setAttribute('cx',out.L.El[0]);E.elb.setAttribute('cy',out.L.El[1])}
  // Keep the whole side view inside the full-body camera, including in a narrow cot.
  if(primary&&ph>0){
-  const tr=camera==='whole'?'translate(268 58) scale(.97)':camera==='lower'?'translate(244 229) scale(.74)':'translate(239 52) scale(.54)';
+  const tr=camera==='whole'?'translate(268 58) scale(.97)':camera==='lower'?'translate(248 131) scale(.74)':'translate(239 52) scale(.54)';
   if(E.inset.getAttribute('transform')!==tr)E.inset.setAttribute('transform',tr)
  }
  show(E.inset,ph==1||ph==2);E.inX.style.fontSize=ph==2||T===3?'10.5px':'13px';
@@ -2203,6 +2208,29 @@ function animateExam(s,step,t,tau,T,coma){
  }
  return rs
 }
+// Keep a small, independently composited copy of the actual thumb pixels.
+// Recording the frontmost digit during glove construction avoids rectangular
+// clipping at the finger joints as the grasp opens and closes.
+function addThumb(a,id,ref){
+ const h=a.near.length/a.W,c=document.createElement('canvas');
+ c.width=a.W;c.height=h;
+ const ctx=c.getContext('2d'),img=ctx.createImageData(a.W,h);
+ img.data.set(a.pixels.subarray(0,img.data.length));
+ for(let i=0;i<a.near.length;i++)img.data[4*i+3]=a.near[i];
+ ctx.putImageData(img,0,0);
+ const thumb=ref.cloneNode(false);
+ thumb.id=id+'-near';thumb.setAttribute('height',h/a.S);thumb.setAttribute('href',c.toDataURL('image/png'));
+ ref.after(thumb)
+}
+function gripAt(hand,x,y,angle,sign,size){
+ const cs=Math.cos(angle*D),sn=Math.sin(angle*D);
+ // In glove coordinates the pad of the flexed thumb is at (-15,-4).
+ place(hand,x+size*(sign*15*cs-4*sn),y+size*(sign*15*sn+4*cs),angle,sign,size)
+}
+function frontDigit(hand,thumb,weight){
+ thumb.setAttribute('transform',hand.getAttribute('transform'));
+ hand.style.opacity=thumb.style.opacity=Math.min(1,weight*2)
+}
 // The score previews use native HTML canvas layers. A canvas in an SVG
 // foreignObject can escape the SVG crop on iOS. Keep every layer in one
 // coordinate system and clip the entire scene at the preview boundary.
@@ -2214,7 +2242,7 @@ function fitClip(clip){
  const scale=Math.min(width/w,height/h);
  const left=(width-w*scale)/2-x*scale,top=(height-h*scale)/2-y*scale;
  stage.style.transform=`translate(${left}px,${top}px) scale(${scale})`;
- stage.style.visibility='visible'
+ stage.style.visibility='inherit'
 }
 function sizeClip(box,rect){
  const clip=box.clipState;
@@ -2225,24 +2253,14 @@ const clipSizes=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
  for(const entry of entries)sizeClip(entry.target,entry.contentRect)
 }):null;
 function measureClips(){
- if(!clipSizes)for(const clip of clips)sizeClip(clip.box,clip.box.getBoundingClientRect())
+ if(!clipSizes)for(const clip of [mainClip,...clips])sizeClip(clip.box,clip.box.getBoundingClientRect())
 }
 if(!clipSizes)window.addEventListener('resize',measureClips);
 const watchClips=new IntersectionObserver(entries=>{for(const entry of entries)entry.target.clipState.visible=entry.isIntersecting});
-document.querySelectorAll('.examClip').forEach((box,index)=>{
- const {k,c}=box.closest('.cell').dataset,level=Number(c),prefix='clip'+index+'_';
- const state=mk(KEYS.map(()=>1));state[k]=level;
- if(k==='loc'||k==='post')state.act=level;
- if(k==='act'&&level===3)state.loc=3;
- const mode=ITEMS.find(item=>item.k===k).step;
- const crop=({loc:'123 33 154 149',suck:'122 59 156 137',resp:'115 130 170 165',tone:'25 5 375 413',moro:'0 10 400 382'})[k]||'42 18 316 400';
- const map={},stage=document.createElement('span'),ns='http://www.w3.org/2000/svg';
- stage.className='clipStage';
- const svg=document.createElementNS(ns,'svg');
- svg.innerHTML=$('baby').innerHTML.replace(/id="/g,'id="'+prefix).replace(/url\(#([^)]+)\)/g,(ref,id)=>Object.hasOwn(E,id)?'url(#'+prefix+id+')':ref);
- svg.querySelectorAll('[id]').forEach(el=>map[el.id.slice(prefix.length)]=el);
- svg.querySelectorAll('.sk').forEach(el=>el.style.fill='url(#'+prefix+'dermis)');
- svg.querySelectorAll('.gv').forEach(el=>el.style.fill='url(#'+prefix+'GL)');
+// The examiner and the infant share one CSS transform, including during camera
+// changes. Keep canvases out of scaled SVG foreignObjects on mobile WebKit.
+function mountStage(svg,map,stage,box){
+ const ns=svg.namespaceURI;
  // Split the detached SVG at each canvas to retain the glove overlap order.
  function layerUntil(stop){
   const layer=document.createElementNS(ns,'svg');
@@ -2260,12 +2278,33 @@ document.querySelectorAll('.examClip').forEach((box,index)=>{
  stage.append(map.heelCanvas);
  layerUntil(null);
  box.append(stage);
+}
+document.querySelectorAll('.examClip').forEach((box,index)=>{
+ const {k,c}=box.closest('.cell').dataset,level=Number(c),prefix='clip'+index+'_';
+ const state=mk(KEYS.map(()=>1));state[k]=level;
+ if(k==='loc'||k==='post')state.act=level;
+ if(k==='act'&&level===3)state.loc=3;
+ const mode=ITEMS.find(item=>item.k===k).step;
+ const crop=({loc:'123 33 154 149',suck:'122 59 156 137',resp:'115 130 170 165',tone:'25 5 375 413',moro:'0 10 400 382'})[k]||'42 18 316 400';
+ const map={},stage=document.createElement('span'),ns='http://www.w3.org/2000/svg';
+ stage.className='clipStage';
+ const svg=document.createElementNS(ns,'svg');
+ svg.innerHTML=scene.innerHTML.replace(/id="/g,'id="'+prefix).replace(/url\(#([^)]+)\)/g,(ref,id)=>Object.hasOwn(E,id)?'url(#'+prefix+id+')':ref);
+ svg.querySelectorAll('[id]').forEach(el=>map[el.id.slice(prefix.length)]=el);
+ svg.querySelectorAll('.sk').forEach(el=>el.style.fill='url(#'+prefix+'dermis)');
+ svg.querySelectorAll('.gv').forEach(el=>el.style.fill='url(#'+prefix+'GL)');
+ mountStage(svg,map,stage,box);
  map.portraitDetail=k==='loc'||k==='suck';
  const clip={box,stage,crop,map,state,mode,k,visible:false,front:false};
  clips.push(clip);box.clipState=clip;
  if(clipSizes)clipSizes.observe(box);
  watchClips.observe(box)
 });
+const mainClip={box:$('baby'),stage:document.createElement('div'),crop:'24 54 352 386'};
+mainClip.stage.className='clipStage';
+mainClip.box.clipState=mainClip;
+mountStage(scene,E,mainClip.stage,mainClip.box);
+if(clipSizes)clipSizes.observe(mainClip.box);
 // Table thumbnails are drawn within a small time budget per frame, in rotation, so they can never stall the main baby.
 // Prioritize visible jitteriness and the hovered cell. Cap remaining thumbnails at about five frames per second.
 let lastClip=-1,clipCursor=0,hoverClip=null,mainScale=2,mainCost=0,mainFrames=0;const CLIP_BUDGET=7;
@@ -2335,11 +2374,11 @@ function frame(now){
 // Examination surface. All hit testing is in the actual projected space,
 // including after resizing the cot or switching to a close view.
 const infant=$('baby'),cot=$('cot'),zones=[];
-infant.setAttribute('preserveAspectRatio','xMidYMid meet');
-const layer=document.createElementNS(infant.namespaceURI,'g');
-infant.append(layer);layer.style.pointerEvents='none';
+const overlay=mainClip.stage.lastElementChild;
+const layer=document.createElementNS(overlay.namespaceURI,'g');
+overlay.append(layer);layer.style.pointerEvents='none';
 for(const kind of ['palm','foot','cheek','chest'])for(const side of kind==='chest'?[0]:[0,1]){
- const circle=document.createElementNS(infant.namespaceURI,'circle');
+ const circle=document.createElementNS(overlay.namespaceURI,'circle');
  circle.setAttribute('fill','#d6fffb');circle.setAttribute('fill-opacity','.28');circle.setAttribute('stroke','#167e75');
  circle.setAttribute('stroke-width','1.4');circle.setAttribute('stroke-dasharray','3.2 2.2');
  layer.append(circle);zones.push({kind,side,circle,r:kind==='cheek'?15:kind==='chest'?33:20})
@@ -2359,8 +2398,8 @@ function landmarks(out,headX,headY,contact,since){
  }
 }
 function targetAt(ev){
- if(step!=='observe'||!infant.getScreenCTM())return;
- const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(infant.getScreenCTM().inverse());
+ if(step!=='observe'||!overlay.getScreenCTM())return;
+ const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(overlay.getScreenCTM().inverse());
  let d=1.12,best;
  for(const z of zones){
   const dd=Math.hypot(z.x-q.x,z.y-q.y)/z.r;
@@ -2370,8 +2409,8 @@ function targetAt(ev){
 }
 function setCamera(name){
  camera=name;
- const bounds={whole:'24 54 352 386',detail:'101 49 198 199',lower:'75 224 250 212'};
- infant.setAttribute('viewBox',bounds[name]);
+ const bounds={whole:'24 54 352 386',detail:'101 49 198 199',lower:step==='tone'?'70 119 260 312':'75 224 250 212'};
+ mainClip.crop=bounds[name];sizeClip(infant,infant.getBoundingClientRect());
  for(const b of $('cameraBar').children)b.setAttribute('aria-pressed',b.dataset.camera===name)
 }
 function freeze(on){

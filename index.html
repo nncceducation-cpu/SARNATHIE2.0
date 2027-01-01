@@ -36,10 +36,18 @@ header p{margin:6px 0 0;color:var(--mute);font-weight:600}
 </style>
 <header>
 <div class="heading"><div><div class="brand">NEONATAL NEUROLOGY &nbsp; / &nbsp; SIMULATION</div><h1>Sarnat Exam</h1></div>
-<button id="viewMode" aria-pressed="true">Score exam ↗</button></div>
-<p>Observe the infant and score each finding. Illustrated simulation for clinician review.</p>
+<div id="views" role="group" aria-label="Exam view">
+<button id="viewMode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M4 10h16M9 5v14m6-9v9"/></svg>Full score</button>
+<button id="bedsideMode" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="15" rx="3"/><path d="M5 12h3l2-5 3 9 2-4h4"/></svg>Bedside</button>
+</div></div>
 </header>
+<div id="cases">
 <nav id="nav" aria-label="Cases"></nav>
+<div id="mildOptions" role="group" aria-label="Mild presentation" hidden>
+ <span class="eyebrow">Mild presentation</span>
+ <div><button data-mild="quiet" aria-pressed="false">Hyperalert</button><button data-mild="cry" aria-pressed="true">Hyperalert with crying</button><button data-mild="irrit" aria-pressed="false">Irritable</button></div>
+</div>
+</div>
 
 <div class="grid">
 
@@ -81,9 +89,9 @@ header p{margin:6px 0 0;color:var(--mute);font-weight:600}
 .eyebrow,.brand{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;font-weight:750;color:var(--mute)}
 header h1{font-size:clamp(30px,4vw,39px);color:var(--ink)}
 header .brand{margin-bottom:5px}
-#viewMode,.desk button,#tonejump button,.stage #response button,.stage #steps button,#cameraBar button,#transport button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:620;font-size:13px;line-height:1.35}
-#viewMode,.stage #steps button[aria-pressed=true],#nav button[aria-pressed=true],#transport button[aria-pressed=true],#cameraBar button[aria-pressed=true],#response button[aria-pressed=true]{background:#135e5d;color:#fff;border-color:#135e5d;box-shadow:none}
-#viewMode{padding:11px 17px}#nav button[aria-pressed=true] small{color:#c1ebe5}
+.desk button,#tonejump button,.stage #response button,.stage #steps button,#cameraBar button,#transport button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:620;font-size:13px;line-height:1.35}
+.stage #steps button[aria-pressed=true],#nav button[aria-pressed=true],#transport button[aria-pressed=true],#cameraBar button[aria-pressed=true],#response button[aria-pressed=true]{background:#135e5d;color:#fff;border-color:#135e5d;box-shadow:none}
+#nav button[aria-pressed=true] small{color:#c1ebe5}
 button:hover{filter:brightness(.94)}
 button:focus-visible{outline:3px solid #eda647;outline-offset:2px}
 .bedside .grid{display:block}
@@ -108,6 +116,28 @@ button:focus-visible{outline:3px solid #eda647;outline-offset:2px}
 #cameraBar button,#transport button{font-size:12.5px;background:transparent;border-color:transparent;padding:6px 12px}
 .bedside .desk{display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,2vw,29px);min-width:0}
 .desk .eyebrow{margin-top:3px}
+#mildOptions:not([hidden]){display:flex;align-items:center;gap:12px;margin:0 0 12px}
+#mildOptions>div{display:flex;gap:2px;border-radius:12px;padding:3px;background:#dce9e8}
+#mildOptions button{border:0;border-radius:9px;padding:7px 14px;background:none;color:#36585c;font-size:13px;font-weight:600;line-height:1.3}
+#mildOptions button[aria-pressed=true]{background:white;color:#105956;box-shadow:0 1px 4px #103b3c26}
+@media(max-width:620px){#mildOptions .eyebrow{display:none}#mildOptions>div{width:100%}#mildOptions button{flex:auto;padding:7px 4px;font-size:12px}}
+@media(min-width:1150px){
+ #cases{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+ #mildOptions:not([hidden]){align-items:flex-start;flex-direction:column;gap:5px;margin:6px 0}
+ #mildOptions button{padding:8px 10px}
+}
+@media(prefers-color-scheme:dark){
+ #mildOptions>div{background:var(--card)}
+ #mildOptions button{color:var(--ink)}
+ #mildOptions button[aria-pressed=true]{background:#135e5d;color:white}
+ .desk #voiceToggle[aria-pressed=false]:enabled{color:var(--acc)}
+ .desk #voiceNotice:not(:empty){color:#ffd497}
+}
+.desk #voiceToggle{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 9px;color:#185e5d}
+.desk #voiceToggle[aria-pressed=true]{background:#135e5d;color:white;border-color:#135e5d}
+.desk #voiceToggle:disabled{color:var(--mute);cursor:default}
+#voiceToggle[aria-pressed=true] .muted,#voiceToggle[aria-pressed=false] .sound{display:none}
+#voiceNotice:not(:empty){margin-top:5px;color:#774319;font-size:12.5px}
 #steps{justify-content:flex-start;margin:10px 0}
 #steps button{flex:1 0 auto}
 #response{margin:6px 0;text-align:left}
@@ -132,10 +162,10 @@ body:not(.bedside) #transport{bottom:5px}
 }
 @media(max-width:740px){
  main{padding:12px 10px 32px}.bedside .stage{display:block}.bedside #cot{min-height:0;height:clamp(420px,58dvh,560px)}.bedside #baby{height:calc(100% - 88px);inset:44px 0}
- #viewMode{max-width:124px;line-height:1.22}
+
  #nav{gap:5px}#nav button{flex:1 0 auto;text-align:center}#nav button b{font-size:12px}
  #nav{padding:12px 0}#nav button{min-width:0;padding:9px 7px;border-radius:10px}#nav small{display:none!important}
- .brand{font-size:8.2px}#viewMode{font-size:12px;padding:10px}
+ .brand{font-size:8.2px}
  .bedside .desk{padding:16px}#cameraBar{top:9px}#transport{bottom:9px}
  body:not(.bedside) .stage{max-height:none}
  .bedside .mon{padding:10px}.mon div{min-width:92px}.mon small{white-space:normal}
@@ -148,7 +178,11 @@ body:not(.bedside) #transport{bottom:5px}
 <div id="transport"><button id="pause" aria-pressed="false">Ⅱ &nbsp; Pause</button><button id="slow" aria-pressed="false">0.5×</button><button id="restart" title="Repeat this manoeuvre">↺ Replay</button></div>
 </div>
 <section class="desk">
-<div class="eyebrow">Examination</div>
+<div class="touchhead"><div class="eyebrow">Examination</div>
+<button id="voiceToggle" aria-pressed="false" aria-label="Exam narration" title="Read the case and exam captions aloud">
+<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="sound" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="muted" d="m16 10 5 5m-5 0 5-5"/></svg>
+<span id="voiceLabel">Narration off</span></button></div>
+<div id="voiceNotice" role="status"></div>
 <div id="steps" aria-label="Examination step"></div>
 <div id="tonejump" hidden><button data-seek="0">Scarf</button><button data-seek="5">Popliteal</button><button data-seek="10">Heel to ear</button></div>
 <div id="response">
@@ -160,19 +194,20 @@ body:not(.bedside) #transport{bottom:5px}
 <div class="pp"><svg id="pup" viewBox="0 0 220 84" role="img" aria-label="Close-up of both pupils during the penlight test"></svg><div><b>Pupils, penlight</b><span id="pcap"></span></div></div>
 <div class="mon"><section class="traces"><span>II &nbsp; · &nbsp; SINUS</span><button id="stripButton" aria-pressed="false">Expand ECG</button><canvas id="mon" role="img" aria-label="Simulated lead II sinus rhythm and respiratory trace"></canvas><span>RESP</span></section><div><span><b id="vHR">–</b><small id="vHL">heart rate /min</small></span><span><b id="vSP">–</b><small>SpO₂ %</small></span><span><b id="vRR">–</b><small id="vRL">resp /min</small></span></div></div>
 <div class="simnote">Illustrated simulation for clinician review</div></section>
+<button id="jumpScore">Go to scoring table ↓</button>
 </section>
 
-<div>
+<div id="scorePanel">
 <style>
 .res{padding:16px;display:grid;gap:12px;--band:var(--ok)}
 .res h2{margin:0;font:800 clamp(24px,3.6vw,34px)/1.1 Fraunces,serif;color:var(--band);transition:color .4s}
 #sub{margin:4px 0 0;font-size:14.5px}
 #cats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 @media (max-width:560px){#cats{grid-template-columns:repeat(3,1fr)}}
-#cats div{border-radius:12px;padding:6px 4px;text-align:center;border:1.5px solid var(--line);background:var(--bg);font-size:11px;font-weight:700;color:var(--mute);line-height:1.2}
+
 #cats b{display:block;font:800 20px/1.1 Fraunces,serif;color:var(--ink)}
-#cats .c2{border-color:var(--mid);background:rgba(221,122,30,.13)}#cats .c2 b{color:var(--mid)}
-#cats .c3{border-color:var(--low);background:rgba(210,69,69,.13)}#cats .c3 b{color:var(--low)}
+#cats button.c2{border-color:var(--mid);background:rgba(221,122,30,.13)}#cats .c2 b{color:var(--mid)}
+#cats button.c3{border-color:var(--low);background:rgba(210,69,69,.13)}#cats .c3 b{color:var(--low)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px}
 .row button[aria-pressed=true]{background:var(--low);border-color:var(--low);color:#fff}
@@ -189,9 +224,9 @@ details{font-size:13px;color:var(--mute)}details summary{cursor:pointer;font-wei
 <div><h2 id="stg"></h2><p id="sub"></p></div>
 <div id="cats"></div>
 <div id="note" aria-live="polite"></div>
-<div class="row" id="ctl"></div>
+<div class="scoreTools"><div class="row" id="ctl"></div>
 <details><summary>How this page stages the exam</summary>
-<p>Six categories. Primitive reflexes takes the more abnormal of suck and Moro; autonomic system takes the most abnormal of heart rate, respiration and pupils. Moderate or severe encephalopathy needs abnormal findings (code 2 or 3) in at least three of the six categories; the majority decides between moderate and severe, and a tie is settled by level of consciousness. Abnormal findings in one or two categories, or a hyperalert or irritable infant, are shown as mild. A clinical seizure is flagged separately.</p><p>The monitor follows the heart rate and respiration findings and, within each finding, the infant's state. A hyperalert or irritable infant is shown with the sympathetic picture of mild encephalopathy, consistent tachycardia above 160 and rapid breathing, which the tool still codes 1 (“above 100 per minute or consistent tachycardia”). Code 2 is bradycardia under 100 with only occasional rises above 120, and periodic breathing with the saturation falling below 80% after each pause; code 3 is a rate that swings widely, and apnoea or a ventilator. Beat-to-beat variation shrinks as encephalopathy deepens. Heart rate is judged before cooling starts, because cooling itself slows it.</p><p>Breathing is drawn as it looks in a newborn. The abdomen rises and widens with each breath; the rib cage moves much less and a moment later; no two breaths are quite the same size. A cry is a short breath in and a long breath out. In periodic breathing nothing moves during the pauses. A ventilator breath does the opposite of the infant’s own and lifts the chest most, at the machine’s fixed rhythm. The tube of the intubated infant is held by a bar-type holder (NeoBar): adhesive tabs in front of the ears, the bar across the centre of the mouth clear of the lips, and the tube taped to its platform.</p><p>With normal activity the infant’s own movement is not a repeating pattern. Each limb passes through postures that newborns take up (arms folded by the shoulders, partly unfolded, up beside the head, stretched out, a hand to the mouth, the cheek or the chest; legs drawn up, stretched out, a knee out or in), with kicks that come in bouts, an occasional stretch, fanning of the fingers and turns of the head, each at its own irregular time. The two sides do the same kinds of thing, equally often, without moving in step. Decreased activity is the same made small, slow and poor in variety; with no activity nothing moves.</p><p>Findings that cannot coexist are prevented: when a choice contradicts another row (for example decerebrate posturing with normal tone or normal activity), the other row is moved to the nearest consistent finding and the reason is shown. Combinations that are possible but unusual are treated the same way by default; a pop-up asks you either to override and keep the combination or to go back and revise, and an override can be removed again.</p></details>
+<p>Six categories. Primitive reflexes takes the more abnormal of suck and Moro; autonomic system takes the most abnormal of heart rate, respiration and pupils. Moderate or severe encephalopathy needs abnormal findings (code 2 or 3) in at least three of the six categories; the majority decides between moderate and severe, and a tie is settled by level of consciousness. Abnormal findings in one or two categories, or a hyperalert or irritable infant, are shown as mild. A clinical seizure is flagged separately.</p><p>The monitor follows the heart rate and respiration findings and, within each finding, the infant's state. Both mild presentations show consistent tachycardia above 160, which the tool codes 1 ("above 100 per minute or consistent tachycardia"). The hyperalert infant breathes rapidly at rest. Breathing follows the cry during bouts of crying. Code 2 is bradycardia under 100 with only occasional rises above 120, and periodic breathing with the saturation falling below 80% after each pause; code 3 is a rate that swings widely, and apnoea or a ventilator. Beat-to-beat variation shrinks as encephalopathy deepens. Heart rate is judged before cooling starts, because cooling itself slows it.</p><p>Breathing is drawn as it looks in a newborn. The abdomen rises and widens with each breath; the rib cage moves much less and a moment later; no two breaths are quite the same size. A cry is a short breath in and a long breath out. In periodic breathing nothing moves during the pauses. A ventilator breath does the opposite of the infant’s own and lifts the chest most, at the machine’s fixed rhythm. The tube of the intubated infant is held by a bar-type holder (NeoBar): adhesive tabs in front of the ears, the bar across the centre of the mouth clear of the lips, and the tube taped to its platform.</p><p>With normal activity the infant’s own movement is not a repeating pattern. Each limb passes through postures that newborns take up (arms folded by the shoulders, partly unfolded, up beside the head, stretched out, a hand to the mouth, the cheek or the chest; legs drawn up, stretched out, a knee out or in), with kicks that come in bouts, an occasional stretch, fanning of the fingers and turns of the head, each at its own irregular time. The two sides do the same kinds of thing, equally often, without moving in step. Decreased activity is the same made small, slow and poor in variety; with no activity nothing moves.</p><p>Findings that cannot coexist are prevented: when a choice contradicts another row (for example decerebrate posturing with normal tone or normal activity), the other row is moved to the nearest consistent finding and the reason is shown. Combinations that are possible but unusual are treated the same way by default; a pop-up asks you either to override and keep the combination or to go back and revise, and an override can be removed again.</p></details></div>
 </section>
 
 <style>
@@ -237,6 +272,7 @@ details{font-size:13px;color:var(--mute)}details summary{cursor:pointer;font-wei
 .lt{animation:lt 2.6s infinite}@keyframes lt{0%,35%,85%,100%{opacity:0}42%,80%{opacity:1}}
 </style>
 <section class="card" id="tbl" aria-label="Sarnat scoring table"></section>
+<div class="scoreReturn"><button id="reviewScore">↑ Score summary</button><button id="quizReview" hidden>Check answer</button></div>
 <p class="foot">Scoring wording adapted from the Sarnat scoring tool supplied for this page (normal/mild, moderate, severe; codes 1 to 3). Medications such as opioids, anticonvulsants and sedatives alter these findings. The newborn is a stylised illustration, and the preset and test cases are illustrative, not patient data. For education only; not for clinical decision-making.</p>
 </div>
 </div>
@@ -246,6 +282,104 @@ details{font-size:13px;color:var(--mute)}details summary{cursor:pointer;font-wei
 #modal h3{margin:0 0 6px;font:800 22px/1.2 Fraunces,serif;color:var(--mild)}#modal p{margin:8px 0;font-size:14.5px}#modal ul{margin:6px 0;padding-left:20px;font-size:14.5px}
 #modal .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}#modal button{border-radius:11px;padding:9px 14px;font-weight:800;font-size:14px;border:1.5px solid var(--line);background:var(--card)}
 #mback{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff}#mov{border-color:var(--mild)!important;color:var(--mild)}
+</style>
+<style>
+/* Full score view. Keep the exam in view as the learner moves down the table. */
+#views{border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;gap:2px;padding:4px}
+#views button{color:var(--mute);font-size:14px;font-weight:650;display:flex;align-items:center;gap:7px;background:none;border:0;border-radius:10px;padding:10px 16px;white-space:nowrap;max-width:none;line-height:1.35}
+#views button[aria-pressed=true]{background:#135e5d;color:white}
+#views svg{height:17px;width:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#scorePanel{min-width:0}
+#res{scroll-margin-top:8px}#tbl .cat,#tbl .lab{scroll-margin-top:56px}
+#tbl .h{position:sticky;top:0;z-index:3;box-shadow:0 0 0 5px var(--card);display:flex;align-items:center;justify-content:center}
+#tbl .h:first-child{background:var(--accbg);border:0;color:var(--acc);font-size:12px}
+#tbl .h:first-child:hover{text-decoration:underline}
+@media(min-width:1181px) and (max-width:1330px){#res #cats button{font-size:11px;padding:6px 4px}}
+#tbl .lab small{color:var(--acc);font-weight:600}
+#tbl .lab button:hover small{text-decoration:underline}
+#cats button{border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:7px 9px;gap:3px;border:1.5px solid var(--line);background:var(--bg);font-size:12px;font-weight:650;color:var(--ink);line-height:1.2;min-width:0}
+#cats button:hover{border-color:var(--acc)}
+#cats b{font:750 16px/1.1 system-ui}
+#res{gap:9px;padding:14px 16px}
+#res h2{font-size:clamp(23px,2vw,32px)}
+#res #sub{font-size:14px;margin-top:3px}
+#res .scoreTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+#res summary{font-size:12.5px}
+#res .row span{font-size:12px}
+#res .row button{padding:5px 10px}
+#scorePanel .scoreReturn{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.scoreReturn button,#jumpScore{color:var(--acc);font-weight:650;font-size:13px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 12px}
+#jumpScore{display:none}
+#scorePanel #quizReview:not([hidden]){background:#135e5d;color:white}
+#quizReview:disabled{opacity:.6;cursor:default}
+@media(min-width:861px){
+ body:not(.bedside) main{max-width:1560px}
+ .grid{grid-template-columns:minmax(330px,37.5%) minmax(0,1fr);gap:clamp(12px,1.25vw,21px)}
+ body:not(.bedside) .stage{padding:clamp(9px,.9vw,15px);max-height:calc(100dvh - 16px);scrollbar-width:thin}
+ body:not(.bedside) #cot{padding:0;height:clamp(364px,calc(100dvh - 503px),680px)}
+ body:not(.bedside) #baby{height:calc(100% - 68px);position:absolute;inset:34px 0;aspect-ratio:auto;overflow:visible}
+ body:not(.bedside) #transport,body:not(.bedside) #cameraBar{gap:1px;padding:2px}
+ body:not(.bedside) #cot button{font-size:12px;padding:4px 10px}
+ body:not(.bedside) .desk{margin-top:8px}
+ body:not(.bedside) .desk #steps{gap:4px;margin:6px 0}
+ body:not(.bedside) .desk #steps button,body:not(.bedside) #contacts button,body:not(.bedside) #tonejump button{padding:7px 8px;font-size:12.5px}
+ body:not(.bedside) #response{margin:5px 0}
+ body:not(.bedside) #response #hints{padding:2px 0}
+ body:not(.bedside) #feedback{min-height:0;margin:5px 0}
+ body:not(.bedside) #cap{padding:7px 10px;font-size:13px;line-height:1.35;margin:7px 0;min-height:0}
+ body:not(.bedside) .pp{padding:4px 10px;margin-bottom:6px}
+ body:not(.bedside) .pp svg{max-height:58px}
+ body:not(.bedside) .mon:not(.expanded){padding:8px 12px}
+ body:not(.bedside) .mon:not(.expanded) canvas{height:87px}
+ body:not(.bedside) .mon:not(.expanded) b{font-size:21px}
+ body:not(.bedside) .simnote{display:none}
+ #tbl{margin-top:12px;gap:clamp(6px,.6vw,10px);padding:clamp(9px,.85vw,14px);grid-template-columns:minmax(0,.9fr) repeat(3,minmax(0,1fr))}
+ #tbl .cell svg.examClip{height:clamp(106px,9.6vw,157px)}
+ #tbl .cell{font-size:clamp(12px,.92vw,14px);line-height:1.3;gap:5px}
+ #tbl .lab button{font-size:clamp(13px,1.08vw,17px)}
+ #tbl .h{font-size:clamp(11px,.95vw,14px);padding:7px 3px}
+ #tbl .cat{font-size:clamp(11px,.87vw,13px)}
+ #tbl .vars button{font-size:12px}
+}
+@media(min-width:861px) and (max-width:1180px){
+ #cats button{display:grid;justify-content:center;padding:4px 1px;font-size:10.3px}
+ #tbl .cell{padding:4px 3px 6px}
+ #tbl .lab{padding-left:1px;overflow-wrap:anywhere}
+ #tbl .vars button{font-size:11px;padding:3px 6px}
+ body:not(.bedside) #cot{height:clamp(336px,calc(100dvh - 561px),518px)}
+}
+@media(max-width:860px){
+ body:not(.bedside) #jumpScore{display:block;margin-top:10px;width:100%}
+ #cats button{flex-direction:column;font-size:11px;padding:5px 1px}
+ #tbl .cell svg.examClip{height:clamp(94px,19vw,133px)}
+}
+@media(max-width:650px){
+ .heading{flex-wrap:wrap}
+ .heading h1{font-size:26px}
+ #views button{padding:8px 10px;font-size:12px}
+ #views svg{display:none}
+ #res{padding:12px;gap:8px}
+ #res .scoreTools{gap:8px}
+ #tbl{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px}
+ #tbl .h:first-child{display:none}
+ #tbl .h{font-size:10.5px;line-height:1.26;box-shadow:0 0 0 3px var(--card)}
+ #tbl .cat{font-size:10.5px;padding:9px 3px 0}
+ #tbl .lab{grid-column:1/-1;padding:0 3px}
+ #tbl .lab button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:3px;font-size:13.5px;padding:3px 0}
+ #tbl .lab small{font-size:11px;white-space:nowrap}
+ #tbl .cell{font-size:11.5px;overflow-wrap:anywhere;padding:4px 2px 6px;border-radius:10px}
+ #tbl .cell svg{width:100%}
+ .vars button{padding:3px 5px}
+}
+@media(max-width:450px){
+ .heading .brand{font-size:7px;letter-spacing:.1em}
+ #views{padding:3px;gap:1px}
+ #views button{padding:8px 7px;font-size:11.5px}
+}
+@media(max-width:352px){
+ .heading{flex-direction:column;align-items:stretch}
+ #views button{flex:1;justify-content:center}
+}
 </style>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mttl" hidden><div class="box"><h3 id="mttl">⚠ Unusual combination</h3><div id="mtxt"></div><div class="btns"><button id="mback">Go back and revise</button><button id="mov">Override and keep it</button></div></div></div>
 <svg width="0" height="0" style="position:absolute"><defs><clipPath id="mec"><ellipse cx="32" cy="20" rx="16" ry="10"/></clipPath><clipPath id="ec"><ellipse rx="9.5" ry="7.2"/></clipPath><clipPath id="pc"><ellipse rx="34" ry="24"/></clipPath></defs></svg>
@@ -341,7 +475,7 @@ function repair(s,key,lockVar,al=allow){if(isValid(s,al))return[];
  if(!best)return[];const t=fromIdx(best),ch=[];KEYS.forEach((k,i)=>{if(best[i]!=cur[i]&&i!=ki){const r=pre.find(r=>r.k.includes(k));ch.push({k,why:r?r.why:'Changed to stay consistent with the other findings.',soft:!!(r&&r.soft)})}s[k]=t[k]});
  for(const k in t.v)if(OPTS[k].some(o=>o[0]==s[k]&&o[1]))s.v[k]=t.v[k];return ch}
 // A click: apply it, then repair. If only an unusual (not impossible) combination stood in the way, remember it so the user can override.
-function pick(k,c,v){const prev=clone(S);if(S[k]!=c){S[k]=c;if(VAR[k]&&VAR[k][c])S.v[k]=VAR[k][c][0][0]}if(v)S.v[k]=v;
+function pick(k,c,v){const prev=clone(S);if(k==='loc')delete S.quietAlert;if(S[k]!=c){S[k]=c;if(VAR[k]&&VAR[k][c])S.v[k]=VAR[k][c][0][0]}if(v)S.v[k]=v;
  const intent=clone(S),t=clone(S),rowsB=repair(t,k,!!v,ALL).map(c=>c.k),hits=softHits(t).filter(i=>!allow.has(i));
  const strict=clone(S),chA=repair(strict,k,!!v);
  // If the contradiction rules alone would leave an unusual combination, but a fully consistent exam is reachable by
@@ -372,13 +506,13 @@ function mini(k,c){
  return `<svg class="m" viewBox="0 0 64 40" aria-hidden="true">${b}</svg>`}
 
 /* ---------- static UI ---------- */
-$('tbl').innerHTML='<div class="h"></div>'+[['Normal / mild','--ok'],['Moderate','--mid'],['Severe','--low']].map((h,i)=>`<div class="h" style="background:var(${h[1]})">${h[0]} · code ${i+1}</div>`).join('')+
- ITEMS.map((it,ix)=>(ix==0||ITEMS[ix-1].cat!=it.cat?`<div class="cat">${it.cat+1}. ${CATS[it.cat]}</div>`:'')+
-  `<div class="lab"><button data-demo="${it.k}">${it.n}</button><small>▶ show on baby</small></div>`+
+$('tbl').innerHTML='<button id="scoreStatus" class="h" title="Go to score summary"></button>'+[['Normal / mild','--ok'],['Moderate','--mid'],['Severe','--low']].map((h,i)=>`<div class="h" style="background:var(${h[1]})">${h[0]} · code ${i+1}</div>`).join('')+
+ ITEMS.map((it,ix)=>(ix==0||ITEMS[ix-1].cat!=it.cat?`<div id="section${it.cat}" class="cat">${it.cat+1}. ${CATS[it.cat]}</div>`:'')+
+  `<div class="lab"><button data-demo="${it.k}">${it.n}<small>▶ Show on baby</small></button></div>`+
   it.o.map((o,i)=>`<div class="cell" role="button" tabindex="0" data-k="${it.k}" data-c="${i+1}">${mini(it.k,i+1)}<span>${o}</span><div class="vars"></div></div>`).join('')).join('');
 $('nav').innerHTML=PRESET.map((p,i)=>`<button data-i="${i}"><b>${p.t}</b><small>${p.d}</small></button>`).join('')+`<button data-i="-2"><b>Test yourself</b><small>${QUIZ.length} unscored cases</small></button>`;
 const STEPS=[['observe','Observe'],['tone','Tone'],['suck','Suck'],['moro','Moro'],['pupils','Pupils']];
-$('cats').innerHTML=CSHORT.map((c,i)=>`<div id="cat${i}">${c}<b>1</b></div>`).join('');
+$('cats').innerHTML=CSHORT.map((c,i)=>`<button id="cat${i}" data-cat="${i}" title="Go to ${CATS[i]}">${c}<b>1</b></button>`).join('');
 
 /* ---------- state ---------- */
 let S=JSON.parse(JSON.stringify(PRESET[0].s)),pi=0,step='observe',stepT0=0,auto=false,quiz=null;
@@ -387,6 +521,7 @@ const promptText='Touch a cheek or palm, or stimulate either sole. Touch the che
 const view=()=>quiz?QUIZ[quiz.order[quiz.i]]:S;
 let settledAt=-1e6;
 function setStep(s,keepAuto){
+ narrReset();
  touchState=null;settledAt=-1e6;$('feedback').textContent=promptText;
  step=s;stepT0=simMs;if(!keepAuto)auto=false;
  if(frozen)freeze(false);
@@ -396,7 +531,14 @@ function setStep(s,keepAuto){
 function renderSteps(){syncControls();$('response').hidden=step!=='observe';$('steps').innerHTML=STEPS.map(s=>`<button data-s="${s[0]}" aria-pressed="${s[0]==step}">${s[1]}</button>`).join('')+`<button data-s="auto" aria-pressed="${auto}">▶ Full exam</button>`+(step=='suck'?`<button data-s="tool">Using ${suckTool=='finger'?'gloved finger':'soother'} ⇄</button>`:'')}
 function render(){
  const hide=quiz&&!quiz.checked,s=view(),R=stage(s);
+ $('mildOptions').hidden=!!quiz||pi!==1;
+ if(!quiz&&pi===1){
+  const variant=S.v.loc==='irrit'?'irrit':S.quietAlert?'quiet':'cry';
+  for(const b of $('mildOptions').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mild===variant)
+ }
+ $('nav').querySelector('[data-i="1"] small').textContent=!quiz&&pi===1&&S.v.loc==='irrit'?'Irritable, weak suck':PRESET[1].d;
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',quiz?b.dataset.i==-2:b.dataset.i==pi));
+ $('scoreStatus').textContent=(hide?KEYS.filter(k=>quiz.pick[k]).length+' / 9 scored':['Normal','Mild','Moderate','Severe'][R.g])+' ↑';
  const band=hide?'--mute':STG[R.g][1];$('res').style.setProperty('--band',`var(${band})`);
  $('stg').textContent=hide?`Test case ${quiz.i+1} of ${QUIZ.length}`:STG[R.g][0]+(s.seiz?' + seizure':'');
  if(hide){const done=KEYS.filter(k=>quiz.pick[k]).length;$('sub').textContent=`Run each exam step on the baby, then score all nine rows. ${done} of 9 scored.`}
@@ -424,9 +566,21 @@ function render(){
  $('ctl').innerHTML=quiz?(quiz.checked?`<button class="go" data-q="next">${quiz.i==QUIZ.length-1?'↻ Restart test':'Next case ▶'}</button><span>Cases staged correctly: ${quiz.right} of ${quiz.done}</span>`
    :`<button class="go" data-q="check" ${KEYS.every(k=>quiz.pick[k])?'':'disabled'}>Check answer</button><span>Score all nine rows first</span>`)
   :`<button data-seiz aria-pressed="${S.seiz}">${S.seiz?'Clonic seizure: on':'Add clonic seizure'}</button><span>Rhythmic jerking that does not stop when the limb is held</span>`;
- renderSteps()}
+ const check=$('ctl').querySelector('[data-q]');
+ $('quizReview').hidden=!check;
+ if(check){$('quizReview').disabled=check.disabled;$('quizReview').textContent=check.disabled?KEYS.filter(k=>quiz.pick[k]).length+' / 9 scored':check.textContent}
+ narrCase();renderSteps()}
 function startQuiz(){allow=new Set();pending=null;notes=[];quiz={order:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5),i:0,pick:{},checked:false,right:0,done:0};setStep('observe');render()}
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(i==-2)return startQuiz();quiz=null;pi=i;notes=[];allow=new Set();pending=null;S=JSON.parse(JSON.stringify(PRESET[i].s));setStep('observe');render()};
+$('mildOptions').onclick=e=>{
+ const variant=e.target.closest('button')?.dataset.mild;
+ if(!variant||quiz||pi!==1)return;
+ const next=clone(PRESET[1].s);
+ if(variant==='irrit')next.v.loc='irrit';
+ if(variant==='quiet')next.quietAlert=true;
+ next.seiz=S.seiz;S=next;
+ setStep('observe');render()
+};
 $('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s=='tool'){suckTool=suckTool=='finger'?'soother':'finger';setStep('suck')}else if(b.dataset.s=='auto'){auto=!auto;setStep('observe',auto)}else setStep(b.dataset.s)};
 $('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.q=='check'){const s=view();quiz.checked=true;quiz.done++;if(stage({...quiz.pick,v:{loc:'alert'}}).g==stage(s).g||KEYS.every(k=>quiz.pick[k]==s[k]))quiz.right++}
@@ -436,7 +590,7 @@ $('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 function pickCell(el,vbtn){const k=el.dataset.k,c=+el.dataset.c,it=ITEMS.find(i=>i.k==k);
  if(quiz){if(!quiz.checked){quiz.pick[k]=c;render()}return}
  pi=-1;pick(k,c,vbtn&&vbtn.dataset.v);setStep(it.step);render()}
-$('tbl').onclick=e=>{const d=e.target.closest('[data-demo]');if(d)return setStep(ITEMS.find(i=>i.k==d.dataset.demo).step);const c=e.target.closest('.cell');if(c)pickCell(c,e.target.closest('.vars button'))};
+$('tbl').onclick=e=>{const d=e.target.closest('[data-demo]');if(d){setStep(ITEMS.find(i=>i.k==d.dataset.demo).step);const panel=document.querySelector('.stage');panel.scrollTop=0;if(compact.matches)panel.scrollIntoView();return}const c=e.target.closest('.cell');if(c)pickCell(c,e.target.closest('.vars button'))};
 $('note').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearOverride();render()};
 $('mov').onclick=()=>{override();render()};$('mback').onclick=()=>{goBack();render()};
 addEventListener('keydown',e=>{if(pending&&e.key=='Escape'){goBack();render()}});
@@ -1277,15 +1431,89 @@ stripButton.onclick=()=>{
 
 /* ---------- captions ---------- */
 function caption(s,tau){const q=quiz&&!quiz.checked,c=(t,f,h)=>`<b>${t}</b> ${q?h:f}`,T=TONE(s);
+ if(step==='observe'&&!auto&&touchState?.kind==='chest')return c('Soothing.','Watch the face and limbs as the hand rests on the chest. Compare how long the baby settles across presentations.','Observe the response to soothing.');
+ if(step==='observe'&&!auto&&!touchState&&!q&&!s.seiz&&pi===1&&!quiz)
+  return c('Observation.',s.v.loc==='irrit'?'Watch for jittery movements between frequent cries. Try soothing the baby and watch how soon the crying returns.':s.quietAlert?'Watch the wide eyes and intermittent jitteriness. Stimulate a foot to see the startle response without crying.':'Watch for brief bursts of jitteriness and crying. Touch the chest to soothe the baby, then compare with the irritable presentation.');
  if(step==='observe'&&!auto&&touchState?.kind!=='foot')return c('Observation.',touchState?.kind==='cheek'?'Watch for a head turn and mouth movement. Cheek touch is an unscored demonstration.':touchState?.kind==='palm'?'Watch the individual fingers close and release. This demonstration is unscored.':'Watch the baby at rest before applying a stimulus. Compare the posture and spontaneous movement on both sides.','Watch the baby at rest. Compare both sides and assess the response to a foot stimulus.');
- if(step=='observe')return c('Observation.','A stimulus to the sole tests arousal: '+['a prompt response (alert'+(s.v.loc=='hyper'?', hyperalert and jittery':s.v.loc=='irrit'?', irritable and crying':'')+').','a delayed but complete response (lethargic).','no arousal and no movement (stupor or coma).'][s.loc-1]+' Spontaneous activity is '+(s.loc==3?'absent':['normal','decreased','absent'][s.act-1])+'; posture is '+(s.post==1?'flexed':s.post==2?{distal:'strong distal flexion',ext:'complete extension',frog:'frog-legged'}[s.v.post]:s.v.post=='decort'?'decorticate':'decerebrate')+'.','Watch arousal to the sole flick, spontaneous movement, resting posture, colour and the monitor.');
+ if(step=='observe')return c('Observation.','A stimulus to the sole tests arousal: '+['a prompt response (alert'+(s.v.loc=='hyper'?', hyperalert and jittery':s.v.loc=='irrit'?', irritable with jitteriness and frequent crying':'')+').','a delayed but complete response (lethargic).','no arousal and no movement (stupor or coma).'][s.loc-1]+' Spontaneous activity is '+(s.loc==3?'absent':['normal','decreased','absent'][s.act-1])+'; posture is '+(s.post==1?'flexed':s.post==2?{distal:'strong distal flexion',ext:'complete extension',frog:'frog-legged'}[s.v.post]:s.v.post=='decort'?'decorticate':'decerebrate')+'.','Watch arousal to the sole flick, spontaneous movement, resting posture, colour and the monitor.');
  if(step=='tone'){const nr=' No recoil, so the examiner returns the limb.';
   if(tau<5)return c('Tone, scarf sign: one hand nudges the elbow toward the midline and tries to carry it across.',['The elbow reaches the midline but does not cross it, then recoils (normal).','The elbow crosses the midline with little resistance (hypotonia).'+nr,'The arm wraps across like a scarf with no resistance (flaccid).'+nr,'The arm barely moves (rigid).'][T],'Where does the elbow stop relative to the dashed midline, and does the arm recoil?');
   if(tau<10)return c('Tone, popliteal angle: one hand holds the knee on the abdomen, the other extends the leg from behind the ankle.',['About 90°, with recoil (normal).','Wide, about 140° (hypotonia).'+nr,'The knee extends fully, about 180° (flaccid).'+nr,'The knee will not extend (rigid).'][T],'Read the angle in the side view; does the leg recoil?');
   return c('Tone, heel to ear: one hand steadies the pelvis on the nappy; the other straightens the leg and draws the foot toward the same-side ear.',['The knee straightens and the heel passes the umbilicus before the leg recoils (normal).','The heel travels up the chest (hypotonia).'+nr,'The heel moves close to the ear with no resistance (flaccid).'+nr,'The leg cannot be lifted (rigid).'][T],'How far does the foot travel, and does the leg recoil?')}
- if(step=='suck')return c((s.resp===3?'Isolated reflex demonstration (airway equipment hidden). ':'')+(suckTool=='finger'?'Suck with a gloved finger.':'Suck with a soother.'),['Vigorous, rhythmic sucking.','Weak, poorly sustained suck with occasional biting.','No suck.'][s.suck-1],'Judge the strength and rhythm of sucking.');
+ if(step=='suck')return c((!q&&s.resp===3?'Isolated reflex demonstration (airway equipment hidden). ':'')+(suckTool=='finger'?'Suck with a gloved finger.':'Suck with a soother.'),['Vigorous, rhythmic sucking.','Weak, poorly sustained suck with occasional biting.','No suck.'][s.suck-1],'Judge the strength and rhythm of sucking.');
  if(step=='moro')return c('Moro. The head and shoulders move down briefly with support maintained.',['Complete: arms abduct and extend with hands opening, then adduct and flex; the infant may cry.','Incomplete: partial abduction only.','Absent: no response.'][s.moro-1],'Watch the arms and hands after the release.');
  return c('Pupils: penlight to each eye.',s.pup==1?'Normal size with brisk constriction.':s.pup==2?'Constricted, still reacting.':{fixed:'Dilated and non-reactive.',skew:'Skew deviation of the eyes.',var:'Unequal in size and non-reactive.'}[s.v.pup]||'Dilated and non-reactive.','Use the close-up below the baby.')}
+
+/* ---------- spoken exam guidance ---------- */
+// Read only text exposed to this learner. A quiz never queues hidden findings.
+let speaker=null;
+try{if(typeof window.SpeechSynthesisUtterance==='function')speaker=window.speechSynthesis}catch{}
+const NARR={on:false,exam:'',said:new Set(),queue:[],active:null,timer:0,finished:false};
+function narrVoice(){let v=[];try{v=speaker.getVoices().filter(x=>/^en/i.test(x.lang))}catch(e){}
+ const local=v.filter(x=>x.localService);
+ if(local.length)v=local;
+ for(const r of [/natural/i,/neural/i,/Google UK English Female/i,/Google US English/i,/Samantha|Serena|Daniel|Karen|Moira/i,/Microsoft (Sonia|Libby|Aria|Jenny|Ryan|Guy)/i,/en[-_]GB/i]){const f=v.find(x=>r.test(x.name)||r.test(x.lang)&&r.source.startsWith('en'));if(f)return f}
+ return v.find(x=>x.default)||v[0]||null}
+function voiceControl(){
+ $('voiceToggle').disabled=!speaker;
+ $('voiceToggle').setAttribute('aria-pressed',NARR.on);
+ $('voiceLabel').textContent=!speaker?'Narration unavailable':NARR.on?'Narration on':'Narration off'
+}
+function stopVoice(resume=false){
+ const old=NARR.active;
+ if(!old)return;
+ clearTimeout(NARR.timer);
+ NARR.active=null;
+ if(resume)NARR.queue.unshift(old.text);
+ // Some browsers signal interruption synchronously from cancel().
+ old.onend=old.onerror=null;
+ try{speaker.cancel()}catch{}
+}
+function narrReset(){
+ stopVoice();NARR.queue.length=0;NARR.said.clear();NARR.finished=false
+}
+function voiceFailed(){
+ NARR.on=false;narrReset();voiceControl();
+ $('voiceNotice').textContent='Narration stopped. Check your browser voice settings or try again. The exam will continue.'
+}
+function speakNext(){
+ if(!NARR.on||NARR.active||frozen||document.hidden||!NARR.queue.length)return;
+ try{
+  const u=new SpeechSynthesisUtterance(NARR.queue.shift()),voice=narrVoice();
+  if(voice)u.voice=voice;
+  u.lang=voice?.lang||'en-GB';u.rate=.96;
+  NARR.active=u;
+  u.onend=()=>{if(NARR.active!==u)return;clearTimeout(NARR.timer);NARR.active=null;speakNext()};
+  u.onerror=()=>{if(NARR.active===u)voiceFailed()};
+  // A stalled speech service must never lock the exam.
+  NARR.timer=setTimeout(()=>{if(NARR.active===u)voiceFailed()},Math.max(11000,6000+u.text.length*105));
+  speaker.speak(u)
+ }catch{voiceFailed()}
+}
+function narrCase(){
+ if(!NARR.on)return;
+ const exam=JSON.stringify(view())+(quiz?'/'+quiz.i+'/'+quiz.checked:'');
+ if(exam===NARR.exam)return;
+ narrReset();NARR.exam=exam;
+ NARR.queue.push($('stg').textContent+'. '+$('sub').textContent)
+}
+function narrTick(){
+ if(!NARR.on||NARR.finished)return;
+ const text=$('cap').textContent.replace(/≈/g,'about ').replace(/°/g,' degrees').replace(/\s+/g,' ').trim();
+ if(text&&!NARR.said.has(text)){NARR.said.add(text);NARR.queue.push(text)}
+ speakNext()
+}
+$('voiceToggle').onclick=()=>{
+ NARR.on=!NARR.on;NARR.exam='';narrReset();voiceControl();$('voiceNotice').textContent='';
+ if(NARR.on){
+  narrCase();
+  $('cap').innerHTML=caption(view(),((simMs-stepT0)/1000)%PER[step]);
+  narrTick()
+ }
+};
+voiceControl();
+addEventListener('pagehide',()=>{stopVoice(true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice(true);else speakNext()});
 
 /* ---------- animation loop ---------- */
 let ampNow=0,cryNow=0,poseNow=0,easedAt=-1e9; // eased movement levels of the main picture (see 'amp' below)
@@ -1357,7 +1585,7 @@ function animateExam(s,step,t,tau,T,coma){
  let f=coma?0:[1,.3,0][s.act-1];if(s.post==3||T==3)f*=.12;
  let br=0,eyeO=[1,.16,0][s.loc-1],cry=false,jit=0,stim=step=='observe'?sm(tau,.6,.95)-sm(tau,1.3,1.6):0;
  if(step=='observe'){if(s.loc==1)br=sm(tau,1.05,1.2)-sm(tau,2.8,3.8);else if(s.loc==2){br=sm(tau,2.7,3.5)-sm(tau,5.2,6.4);eyeO=.16+.62*br}}
- if(s.loc==1){if(s.v.loc=='hyper'){eyeO=1.25;jit=s.act===3?0:1;const blink=(t+.47*Math.sin(.56*t)+1)%8.7;eyeO*=1-sm(blink,0,.07)+sm(blink,.09,.20)}else if(s.v.loc=='irrit')cry=Math.sin(t*.8)>-.45;if(s.v.loc!='hyper'){const blink=(t+.29*Math.sin(t*.83)+1.1)%4.67;eyeO*=1-sm(blink,0,.091)+sm(blink,.124,.271)}}
+ if(s.loc==1){if(s.v.loc=='hyper'){eyeO=1.25;jit=s.act===3?0:1;const blink=(t+.47*Math.sin(.56*t)+1)%8.7;eyeO*=1-sm(blink,0,.07)+sm(blink,.09,.20)}else if(s.v.loc=='irrit'){jit=s.act===3?0:1;cry=Math.sin(t*.8)>-.45}if(s.v.loc!='hyper'){const blink=(t+.29*Math.sin(t*.83)+1.1)%4.67;eyeO*=1-sm(blink,0,.091)+sm(blink,.124,.271)}}
  const settle=isMain&&step==='observe'?t-settledAt:100;
  const irritable=s.v.loc==='irrit',hyper=s.v.loc==='hyper';
  const soothedFor=irritable?1.2:hyper?3.2:3.6;
@@ -1377,7 +1605,8 @@ function animateExam(s,step,t,tau,T,coma){
    // The mild preset fusses in clusters with short pauses for breath.
    // The spacing and duration vary. The irritable variant settles less easily.
    let voice=0;
-   if(hyper||irritable){
+   if(hyper&&s.quietAlert)voice=0;
+   else if(hyper||irritable){
     const period=irritable?5.3:7.35,n=Math.floor(age/period),x=age-n*period;
     let onset=irritable?.32+.36*hsh(n,94):.98+.87*hsh(n,95);
     const count=irritable?3:2+(hsh(n,96)>.42?1:0);
@@ -1817,14 +2046,14 @@ document.querySelectorAll('.examClip').forEach((svg,index)=>{
  svg.querySelectorAll(".gv").forEach(el=>el.style.fill="url(#"+prefix+"GL)");map.portraitDetail=k==="loc"||k==="suck";const clip={svg,map,state,mode,k,visible:false,front:false};clips.push(clip);svg.clipState=clip;watchClips.observe(svg)
 });
 // Table thumbnails are drawn within a small time budget per frame, in rotation, so they can never stall the main baby.
-// Prioritize hyperalert motion and the hovered cell. Cap remaining thumbnails at about five frames per second.
+// Prioritize visible jitteriness and the hovered cell. Cap remaining thumbnails at about five frames per second.
 let lastClip=-1,clipCursor=0,hoverClip=null,mainScale=2,mainCost=0,mainFrames=0;const CLIP_BUDGET=7;
 $('tbl').addEventListener('pointerover',e=>{const c=e.target.closest('.cell'),v=c&&c.querySelector('.examClip');hoverClip=v?v.clipState:null});
 $('tbl').addEventListener('pointerleave',()=>{hoverClip=null});
 function updateClips(t){
  const main=E,front=legFront,t0=performance.now(),n=clips.length,order=[];
  // A five-frame-per-second thumbnail can alias the tremor to a standstill.
- const focus=!quiz&&S.loc===1&&S.v.loc==='hyper'&&clips.find(c=>c.visible&&c.k==='loc'&&c.state.loc===1);
+ const focus=!quiz&&S.loc===1&&['hyper','irrit'].includes(S.v.loc)&&clips.find(c=>c.visible&&c.k==='loc'&&c.state.loc===1);
  if(focus)order.push(focus);
  if(hoverClip&&hoverClip.visible&&hoverClip!==focus)order.push(hoverClip);
  for(let i=0;i<n;i++){const c=clips[(clipCursor+i)%n];if(c!==hoverClip&&c!==focus)order.push(c)}
@@ -1840,7 +2069,8 @@ function updateClips(t){
   E=clip.map;legFront=clip.front;
   if(['post','tone','loc','resp'].includes(k))state.v[k]=(!quiz&&S[k]===state[k])?S.v[k]:({post:'distal',tone:'a',loc:'alert',resp:'a'})[k];
   if(k==='loc'&&state.loc===1){
-   const crop=state.v.loc==='hyper'?'103 58 194 203':'123 33 154 149';
+   state.quietAlert=!!(!quiz&&S.loc===1&&S.quietAlert);
+   const crop=['hyper','irrit'].includes(state.v.loc)?'103 58 194 203':'123 33 154 149';
    if(clip.svg.getAttribute('viewBox')!==crop)clip.svg.setAttribute('viewBox',crop)
   }
   const phase=['act','post','resp'].includes(k)?0:t%PER[mode];
@@ -1854,7 +2084,14 @@ function frame(now){
  if(frozen||document.hidden||now-prevPaint<29){if(frozen)prevPaint=now;requestAnimationFrame(frame);return}
  const elapsed=prevPaint<0?0:now-prevPaint;prevPaint=now;simMs+=elapsed*rate;
  const t=simMs/1000,dt=t-lastT;lastT=t;const s=view();let el=(simMs-stepT0)/1000;
- if(auto&&el>=PER[step]){const i=STEPS.findIndex(x=>x[0]==step);if(i==STEPS.length-1){auto=false;setStep('observe')}else setStep(STEPS[i+1][0],true);el=0}
+ // Hold only the elapsed manoeuvre time during long explanations.
+ // Keep breathing, the ECG and the bedside clock moving throughout.
+ if(NARR.on&&(auto||step==='tone')&&(NARR.active||NARR.queue.length)){
+  const before=Math.max(0,el-elapsed*rate/1000);
+  const end=step==='tone'?5*(1+Math.floor(before/5)):PER[step];
+  if(el>=end){el=end-.002;stepT0=simMs-el*1000}
+ }
+ if(auto&&el>=PER[step]){const i=STEPS.findIndex(x=>x[0]==step);if(i==STEPS.length-1){auto=false;setStep('observe');NARR.finished=true}else setStep(STEPS[i+1][0],true);el=0}
  const tau=step==='observe'&&!auto?Math.min(el,6.98):el%PER[step],T=TONE(s),coma=s.loc==3;
  setSick(coma?2:s.loc==2?1:0);
  const c0=performance.now(),rs=animateExam(s,step,t,tau,T,coma);
@@ -1870,8 +2107,8 @@ function frame(now){
  // monitor
  const V=vitals(s,t,dt),hr=monitor(t,V.hr,rs);
  if(t-rhythm.updated>=.15||rhythm.updated<0||Number($('vHR').textContent)!==Math.round(hr)){rhythm.updated=t;$('vHR').textContent=Math.round(hr);$('vSP').textContent=Math.round(spo2);$('vSP').style.color=spo2<80?'#ff6b6b':'#5cc8ff';
-  $('vRR').textContent=V.rr;$('vRL').textContent='resp /min · '+V.pat;
-  $('vHL').textContent=quiz&&!quiz.checked?'heart rate /min':s.hr==3?'heart rate · variable':s.hr==2?'heart rate · bradycardia':hr>160?'heart rate · tachycardia':'heart rate /min';$('cap').innerHTML=caption(s,tau)}
+  $('vRR').textContent=V.rr;$('vRL').textContent=hid?'resp /min':'resp /min · '+V.pat;
+  $('vHL').textContent=quiz&&!quiz.checked?'heart rate /min':s.hr==3?'heart rate · variable':s.hr==2?'heart rate · bradycardia':hr>160?'heart rate · tachycardia':'heart rate /min';$('cap').innerHTML=caption(s,tau);narrTick()}
  requestAnimationFrame(frame)}
 
 // Examination surface. All hit testing is in the actual projected space,
@@ -1918,11 +2155,10 @@ function setCamera(name){
 }
 function freeze(on){
  frozen=on;prevPaint=-100;
+ if(on)stopVoice(true);else speakNext();
  $('pause').textContent=on?'▶  Play':'Ⅱ  Pause';$('pause').setAttribute('aria-pressed',on)
 }
 function syncControls(){
- if(quiz&&!quiz.checked&&document.body.classList.contains('bedside'))$('viewMode').textContent='Score case ↗';
- else if(document.body.classList.contains('bedside'))$('viewMode').textContent='Score exam ↗';
  document.querySelector('.stage').classList.toggle('pupilStep',step==='pupils');
  $('tonejump').hidden=step!=='tone';rhythm.updated=-1;
  layer.style.visibility=step==='observe'?'visible':'hidden';
@@ -1954,15 +2190,40 @@ $('hints').onclick=()=>{
  $('hints').setAttribute('aria-pressed',hints);
  for(const z of zones){show(z.circle,hints);z.circle.setAttribute('cx',z.x);z.circle.setAttribute('cy',z.y);z.circle.setAttribute('r',z.r*.61)}
 };
-$('viewMode').onclick=()=>{
- const on=document.body.classList.toggle('bedside');
- $('viewMode').textContent=on?'Score exam ↗':'Bedside view ↗';
- $('viewMode').setAttribute('aria-pressed',on);
- mainScale=on?2:1.5;mainFrames=0;mainCost=0;E.drawBody=null;
+// A direct link always opens the requested layout. Switching views keeps
+// the same case, quiz selections and exam position.
+const compact=matchMedia('(max-width:860px)');
+function openView(bedside,writeAddress=false){
+ document.body.classList.toggle('bedside',bedside);
+ $('bedsideMode').setAttribute('aria-pressed',bedside);
+ $('viewMode').setAttribute('aria-pressed',!bedside);
+ if(writeAddress){
+  const url=new URL(location.href);url.searchParams.set('view',bedside?'bedside':'score');
+  try{history.replaceState(history.state,'',url)}catch{}
+ }
+ mainScale=bedside?2:1.5;mainFrames=0;mainCost=0;E.drawBody=null;
  if(frozen)freeze(false);
- size();window.scrollTo(0,0)
+ size();
+ if(!bedside&&compact.matches)$('res').scrollIntoView();else window.scrollTo(0,0)
+}
+$('viewMode').onclick=()=>openView(false,true);
+$('bedsideMode').onclick=()=>openView(true,true);
+$('scoreStatus').onclick=$('jumpScore').onclick=$('reviewScore').onclick=()=>$('res').scrollIntoView();
+$('cats').onclick=e=>{
+ const tab=e.target.closest('[data-cat]');
+ if(tab)$('section'+tab.dataset.cat).scrollIntoView()
+};
+$('quizReview').onclick=()=>{
+ const next=$('ctl').querySelector('[data-q]');
+ if(!next||next.disabled)return;
+ const advance=next.dataset.q==='next';next.click();
+ if(advance)window.scrollTo(0,0);else $('res').scrollIntoView()
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('bedside')&&$('modal').hidden)$('viewMode').click()});
+function initialView(){
+ const name=new URL(location.href).searchParams.get('view');
+ openView(name==='bedside'||(name!=='score'&&compact.matches))
+}
 for(const [id,kind] of [['touch','foot'],['calm','chest'],['root','cheek'],['grasp','palm']]){
  $(id).onclick=()=>{
   if(kind==='foot'&&camera==='detail'||kind!=='foot'&&camera==='lower')setCamera('whole');
@@ -1973,7 +2234,7 @@ infant.addEventListener('pointermove',e=>{infant.style.cursor=targetAt(e)?'point
 infant.addEventListener('click',e=>{const z=targetAt(e);if(z)handleTouch(z.kind,z.side)});
 setCamera('whole');
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,pi,q:!!quiz}));
-const start=d=>{if(d?.q)startQuiz();else{if(d?.S){S=d.S;pi=d.pi}render()}size();requestAnimationFrame(frame)};
+const start=d=>{if(d?.q)startQuiz();else{if(d?.S){S=d.S;pi=d.pi}render()}initialView();requestAnimationFrame(frame)};
 new Promise((resolve,reject)=>{faceAtlas.onload=resolve;faceAtlas.onerror=reject;if(faceAtlas.complete&&faceAtlas.naturalWidth)resolve()}).then(()=>{prepareFaces();hot?.ready?hot.ready(start):start(hot?.data??{});}).catch(e=>{$('cap').textContent='The illustration could not load. Open the downloaded HTML file in a current browser.';console.error(e)});
 </script>
 </body>

@@ -485,7 +485,7 @@ function buildGlove(form){
  // Elliptical cross-sections span the back of the hand into the wrist.
  const sections=[[-2,16,2],[2,22,5.2],[11,24,9.7],[24,24.3,11.4],[35,22,11.3],[47,18.7,9.9],
   [55,17.7,9.3],[61,18,9.5],[71,19.5,10.7],[81,21,12],[86,21.3,12.4],
-  [90,22.5,12.9],[106,23.2,13.1],[135,26.5,15],[194,31.5,17.7],[412,37,19]];
+  [90,22.5,12.9],[98,22.85,13]];
  const nu=center;
  for(let j=1;j<sections.length;j++){
   const a=sections[j-1],b=sections[j];
@@ -493,6 +493,24 @@ function buildGlove(form){
    const f=(v-a[0])/(b[0]-a[0]),w=mix(a[1],b[1],f),d=mix(a[2],b[2],f);
    const m=v>88?.28*Math.sin(.14*v)+.19*Math.sin(.19*v):0;
    oval(nu+.025*Math.max(v-35,0),knuckle+v,0,w+m,3.9,d+m*.56,.48)
+  }
+ }
+ // Bare forearm beyond the rolled cuff. Use an asymmetric cross-section
+ // with a gradual radial bulge and a narrower transition toward the elbow.
+ const fade=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
+ const gauss=x=>Math.exp(-x*x);
+ for(let j=(wrist+37-T)*S;j<H-1;j++){
+  const b=T+j/S-wrist,t=b-37,full=fade(t/148),elbow=fade((t-151)/83);
+  const radius=22.62+12.1*full-4.3*elbow+4.8*fade((t-225)/96);
+  const axis=1.45-3.7*full+3.3*elbow+.009*t,deep=13+10.4*full-2.1*elbow;
+  const muscle=gauss((t-110)/75),tendon=gauss((t-19)/33),blend=fade(t/4.5);
+  for(let i=1;i<W-1;i++){
+   const n=j*W+i,x=L+i/S-nu-axis,u=x/radius;
+   if(Math.abs(u)>=1){if(blend===1)z[n]=-100;continue}
+   const contour=deep+muscle*(2.1*gauss((u+.53)/.37)-.88*gauss((u+.06)/.23))
+    +tendon*(.39*gauss((x+7+.08*t)/2.35)+.26*gauss((x-2-.04*t)/2.1));
+   const h=contour*Math.sqrt(1-u*u);
+   z[n]=z[n]<-75?h:mix(z[n],h,blend)
   }
  }
  // Four knuckles lie on a curved line. Only the examining index extends
@@ -543,7 +561,9 @@ function buildGlove(form){
   const fold=b+.11*x+.84*Math.sin(.25*x);
   let dz=1.47*g(fold-30,1.18)-.95*g(fold-32,1.16)+.69*g(fold-27.5,.88);
   if(b>-9&&b<27)dz+=.4*Math.sin(1.68*fold+.25*x)*g(b-7,8)*(.53+.47*Math.sin(.19*x))+.24*Math.sin(.82*fold-.3*x)*g(b-8,12);
-  if(b>33)dz+=.48*Math.sin(x*.24+.022*b+Math.sin(.056*b))+.33*Math.sin(x*.1-.062*b)+.2*Math.sin(.65*b+.2*x)*g(b-34,8);
+  // Soft compression immediately below the glove edge.
+  if(b>33&&fold<36)dz+=(1-fade((fold-34.4)/1.6))*(.48*Math.sin(x*.24+.022*b+Math.sin(.056*b))+.33*Math.sin(x*.1-.062*b)+.2*Math.sin(.65*b+.2*x)*g(b-34,8));
+  if(fold>34.4)dz-=.16*g(fold-35.7,1.8)*fade(fold-34.4);
   if(y>knuckle&&b<0)dz+=.25*Math.cos(.52*x+.005*b*x/4)*g(y-knuckle-19,17);
   if(point&&y>43&&y<79){
    const c=x<0?-5.4:x<11?6.6:17.7,arc=y-knuckle-(x<0?-.3:x<11?2:6.6)+.052*(x-c)**2;
@@ -563,9 +583,22 @@ function buildGlove(form){
   const f=1/Math.hypot(1,dx,dy),lit=Math.max(0,(.82+.43*dx+.36*dy)*f);
   const spec=Math.pow(Math.max(0,(.956+.211*dx+.176*dy)*f),21);
   const occ=Math.min(1,Math.max(0,(Math.max(z[n-6],z[n-6*W],z[n+6],z[n+6*W])-d-2)*.135));
-  const sleeve=fold>32,light=.50+.54*lit-.14*occ,shine=(sleeve?3:20)*spec+((i*31+j*17+i*j)%13-6)*.34;
-  const rgb=sleeve?[53,116,140]:[119,181,213],q=4*n;
-  for(let a=0;a<3;a++)pix[q+a]=rgb[a]*light+shine;
+  const q=4*n;
+  if(fold>32){
+   const b=y-wrist;
+   const cuff=.21*Math.exp(-(fold-32)*.41);
+   const grain=(((i*341+j*151+i*j*23)%257)/256-.5)*4.2;
+   const warm=3.7*g(x+8+.05*b,12)*g(b-127,77);
+   const vein=g(x-5.4-2.1*Math.sin(.056*b)-.055*(b-67),1.4)*g(b-74,38);
+   const light=.53+.51*lit-.13*occ-cuff;
+   const shine=7*spec+grain;
+   pix[q]=211*light+shine+warm-6*vein;
+   pix[q+1]=151*light+shine-5*(1-lit)-2*vein;
+   pix[q+2]=118*light+shine-2*(1-lit)+1.7*vein
+  }else{
+   const light=.50+.54*lit-.14*occ,shine=20*spec+((i*31+j*17+i*j)%13-6)*.34;
+   pix[q]=119*light+shine;pix[q+1]=181*light+shine;pix[q+2]=213*light+shine
+  }
   pix[q+3]=255;
  }
  ctx.putImageData(img,0,0);
@@ -594,7 +627,7 @@ function scheduleGrip(){
 scheduleGrip();
 const hPoint=gloveImage('point'),hGrasp=gloveImage('grasp'),hSupport=gloveImage('support'),hSteady=gloveImage('steady'),hHold=gloveImage('knee');
 $('baby').innerHTML=`<defs><linearGradient id="GL" x1="0" x2="1" y1="0" y2=".11"><stop stop-color="#4f94c0"/><stop offset=".18" stop-color="#84bde2"/><stop offset=".39" stop-color="#a2d5ed"/><stop offset=".81" stop-color="#72add6"/><stop offset="1" stop-color="#397ba8"/></linearGradient>
-<linearGradient id="sleeve"><stop stop-color="#38789b"/><stop offset=".37" stop-color="#89bdd2"/><stop offset="1" stop-color="#42799b"/></linearGradient><radialGradient id="linen" cx=".47" cy=".41" r=".73"><stop stop-color="#fffdf9"/><stop offset=".68" stop-color="#f1f2e9"/><stop offset="1" stop-color="#d4e0d9"/></radialGradient>
+<radialGradient id="linen" cx=".47" cy=".41" r=".73"><stop stop-color="#fffdf9"/><stop offset=".68" stop-color="#f1f2e9"/><stop offset="1" stop-color="#d4e0d9"/></radialGradient>
 <pattern id="muslin" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 .5h5M.5 0v5" fill="none" stroke="#65785d" stroke-opacity=".047" stroke-width=".45"/><path d="M2 2h1.3v1.4H2z" fill="#fff" opacity=".4"/></pattern>
 <radialGradient id="cushion"><stop stop-color="#704837" stop-opacity=".19"/><stop offset="1" stop-color="#675547" stop-opacity="0"/></radialGradient></defs>
 <rect x="-220" y="-100" width="840" height="650" fill="url(#linen)"/><rect x="-220" y="-100" width="840" height="650" fill="url(#muslin)"/>

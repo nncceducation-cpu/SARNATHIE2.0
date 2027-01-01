@@ -10,9 +10,10 @@ block("const SCARF=","/* ---------- physiology"),block("const P0=", "const faceA
 block("let ampNow=", " const B=breathAt(s,t,E.cb)"),
 "return {out,cry:E.cb}};return {run:animateExam,soothe(t){settledAt=t},touch(kind,side,at){touchState=kind?{kind,side,at}:null}}"
 ].join("\n");return new Function(src)()};
-const scenario=loc=>({loc:1,v:{loc},act:1,post:1,resp:1,suck:loc==='hyper'?2:1});
-for(const loc of ['alert','hyper']){
- const s=scenario(loc),rig=model(html);
+const scenario=loc=>({loc:1,v:{loc},act:1,post:1,resp:1,suck:loc==='alert'?1:2});
+const bouts={};
+for(const loc of ['alert','hyper','irrit','quiet']){
+ const s=loc==='quiet'?{...scenario('hyper'),quietAlert:true}:scenario(loc),rig=model(html);
  let cries=0,crying=0,wasCrying=false;
  for(let i=0;i<18000;i++){
   const {out,cry}=rig.run(s,'observe',i/30,7,0,false);
@@ -34,10 +35,12 @@ for(const loc of ['alert','hyper']){
    assert(Math.abs(upper-37)<1e-6&&Math.abs(lower-31.5)<1e-6,'Bone length drift'+at);
   }
  }
- if(loc==='alert')assert.equal(cries,0);
- else assert(cries>10&&crying>0&&crying<9000,'Expected intermittent bouts');
+ bouts[loc]={cries,crying};
+ if(loc==='alert'||loc==='quiet')assert.equal(cries,0);
+ else assert(cries>10&&crying>0&&crying<(loc==='irrit'?14000:9000),'Expected intermittent bouts');
  console.log('PASS',loc,18000,'frames,',cries,'cry pulses');
 }
+assert(bouts.irrit.cries>bouts.hyper.cries&&bouts.irrit.crying>bouts.hyper.crying,'Irritable case should cry more frequently');
 const rig=model(html),mild=scenario('hyper');
 let start;
 for(let i=0;i<240;i++){
@@ -77,6 +80,16 @@ function compareTremor(touch,patch={},mode='observe'){
  return (k='left',start=0,end=9)=>frames.slice(Math.ceil(30*start),Math.ceil(30*end)).map(v=>v[k])
 }
 const peak=(fn,...args)=>Math.max(...fn(...args));
+for(const variant of [{v:{loc:'irrit'}},{quietAlert:true}]){
+ const tremor=compareTremor(null,variant);
+ for(const side of ['left','right']){
+  assert(peak(tremor,side,.65,1.6)>2,'Mild tremor missing');
+  assert.equal(peak(tremor,side,3,4.1),0,'Missing quiet interval')
+ }
+ const calm=compareTremor('chest',variant);
+ assert.equal(peak(calm,'right',.5,1.15),0,'Settling response missing');
+ if(!variant.quietAlert)assert(peak(calm,'right',1.85,2.2)>1,'Irritable case should settle briefly')
+}
 const burst=compareTremor();
 for(const side of ['left','right']){
  assert(peak(burst,side,.65,1.6)>2,'Tremor missing before first cry');

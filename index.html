@@ -743,9 +743,73 @@ $('pup').innerHTML=['L','R'].map((k,i)=>`<g transform="translate(${58+i*104} 42)
 const PE={};document.querySelectorAll('#pup [id]').forEach(e=>PE[e.id]=e);
 
 /* ---------- monitor ---------- */
-const cv=$('mon'),cx=cv.getContext('2d');let W=0,Hh=0,mx=0,ph2=0,py1=0,py2=0;
-function size(){const d=devicePixelRatio||1;W=cv.width=cv.clientWidth*d;Hh=cv.height=cv.clientHeight*d;mx=0;py1=Hh*.42;py2=Hh*.82;cx.clearRect(0,0,W,Hh)}
-const gs=(t,c,s,a)=>a*Math.exp(-((t-c)**2)/(2*s*s)),ecg=t=>t>1?0:gs(t,.15,.04,.12)-gs(t,.3,.012,.16)+gs(t,.33,.014,1)-gs(t,.365,.012,.26)+gs(t,.62,.07,.22);
+const cv=$('mon'),cx=cv.getContext('2d');
+let W=0,Hh=0;
+function size(){
+ const d=Math.max(2,devicePixelRatio||1);
+ const nx=Math.round(cv.clientWidth*d),ny=Math.round(cv.clientHeight*d);
+ if(nx!==W||ny!==Hh){W=cv.width=nx;Hh=cv.height=ny;
+  if(rhythm.beats.length&&W&&Hh)monitor(rhythm.last,rhythm.beats.at(-1).bpm,rhythm.breaths.at(-1)?.[1]||0)
+ }
+}
+// One beat starts at P onset. Finish the whole complex using the RR chosen for
+// that beat. A change of rate can only affect the next beat, never skip a wave.
+const rhythm={beats:[],breaths:[],patient:null,updated:-1};
+function sinusBeat(start,bpm){
+ const rr=60/bpm,pr=Math.min(.11,.064+.064*rr),qt=Math.min(rr-pr-.011,.411*Math.sqrt(rr));
+ return {start,rr,pr,qt,bpm}
+}
+function sinusValue(b,t){
+ const u=t-b.start;
+ if(u<0||u>=b.rr)return 0;
+ const hump=(x,w)=>Math.abs(x)<w?.5+.5*Math.cos(Math.PI*x/w):0;
+ const q=u-b.pr;
+ if(q<0)return .145*hump(u-.028,.028);
+ if(q<.054){
+  if(q<.009)return -.095*hump(q-.009,.009);
+  if(q<.023)return -.095+1.095*(q-.009)/.014;
+  if(q<.039)return 1-1.20*(q-.023)/.016;
+  return -.20*hump(q-.039,.015)
+ }
+ const w=Math.min(.065,(b.qt-.063)*.42);
+ return .23*hump(q-b.qt+w,w)
+}
+function monitor(t,hr,rs){
+ if(!W||!Hh)return hr;
+ const R=rhythm,span=Math.max(1.32,Math.min(4.6,cv.clientWidth/148)),left=t-span;
+ const patient=(quiz?'q'+quiz.i:'p'+pi)+'/'+vit.key;
+ if(R.patient!==patient||t<R.last||t-R.last>1){
+  R.patient=patient;R.updated=-1;R.beats=[];R.breaths=[];
+  const rr=60/hr;
+  for(let n=Math.ceil(5/rr);n>=0;--n)R.beats.push(sinusBeat(t-(n+.42)*rr,hr));
+ }
+ R.last=t;
+ let b=R.beats.at(-1);
+ while(t>=b.start+b.rr){b=sinusBeat(b.start+b.rr,hr);R.beats.push(b)}
+ while(R.beats.length>1&&R.beats[1].start<t-5)R.beats.shift();
+ if(!R.breaths.length||R.breaths.at(-1)[0]<t)R.breaths.push([t,rs]);
+ while(R.breaths.length>1&&R.breaths[1][0]<t-5)R.breaths.shift();
+ const x=s=>W*(s-left)/span,d=W/cv.clientWidth;
+ cx.clearRect(0,0,W,Hh);
+ cx.lineCap='round';cx.lineJoin='round';
+ cx.strokeStyle='#a1dee311';cx.lineWidth=.65*d;cx.beginPath();
+ for(let i=Math.ceil(left*5);i<5*t;i++){const a=x(i/5);cx.moveTo(a,0);cx.lineTo(a,Hh*.62)}
+ for(let i=1;i<=5;i++){cx.moveTo(0,i*.1*Hh);cx.lineTo(W,i*.1*Hh)}
+ cx.stroke();
+ // 1 ms sampling is independent of frame rate. Include each R peak exactly.
+ cx.strokeStyle='#69f4a9';cx.lineWidth=1.42*d;cx.beginPath();
+ for(const beat of R.beats){
+  if(beat.start+beat.rr<left)continue;
+  const plot=sec=>cx.lineTo(x(sec),Hh*(.462-.389*sinusValue(beat,sec)));
+  const a=Math.max(beat.start,left),z=Math.min(beat.start+beat.rr,t);
+  plot(a);
+  for(let i=Math.ceil((a-beat.start-beat.pr)*1000);i<(z-beat.start-beat.pr)*1000;i++)plot(beat.start+beat.pr+i*.001);
+  plot(z)
+ }
+ cx.stroke();cx.strokeStyle='#ffce75';cx.lineWidth=1.7*d;cx.beginPath();
+ for(const [a,v] of R.breaths)cx.lineTo(x(a),Hh*(.82-.105*v));
+ cx.stroke();return b.bpm
+}
 addEventListener('resize',size);
 
 /* ---------- captions ---------- */
@@ -1097,7 +1161,7 @@ function updateClips(t){
  }}finally{E=main;legFront=front;clipCursor=(clipCursor+Math.max(1,used-(hoverClip?1:0)))%n}
 }
 let prevPaint=-100;function frame(now){if(now-prevPaint<32){requestAnimationFrame(frame);return}prevPaint=now;
- const t=now/1000,dt=Math.min(.05,t-lastT||0);lastT=t;const s=view();let el=(now-stepT0)/1000;
+ const t=now/1000,dt=lastT&&t-lastT<1?t-lastT:0;lastT=t;const s=view();let el=(now-stepT0)/1000;
  if(auto&&el>=PER[step]){const i=STEPS.findIndex(x=>x[0]==step);if(i==STEPS.length-1){auto=false;setStep('observe')}else setStep(STEPS[i+1][0],true);el=0}
  const tau=step==='observe'&&!auto?Math.min(el,6.98):el%PER[step],T=TONE(s),coma=s.loc==3;
  setSick(coma?2:s.loc==2?1:0);
@@ -1112,13 +1176,8 @@ let prevPaint=-100;function frame(now){if(now-prevPaint<32){requestAnimationFram
  PE.pgL.setAttribute('opacity',on&&pt<2.4?.5:on?.2:0);PE.pgR.setAttribute('opacity',on&&pt>=2.4?.5:on?.2:0);
  const hid=quiz&&!quiz.checked;$('pcap').textContent=(on?'Light on':'Light off')+(hid?'':': '+(s.pup==1?'brisk constriction':s.pup==2?'small, reacting':pv=='skew'?'eyes skewed, no reaction':pv=='var'?'unequal, no reaction':'dilated, no reaction'));
  // monitor
- const V=vitals(s,t,dt),hr=V.hr;
- if(W){const nx=mx+dt*W/5,y2=Hh*.84-rs*Hh*.12;let y1=py1;
-  cx.clearRect(nx,0,W*.05,Hh);cx.lineWidth=2*(devicePixelRatio||1);cx.lineJoin='round';
-  // the QRS complex is much shorter than a frame, so the ECG is drawn with eight points per frame
-  cx.strokeStyle='#4ade80';cx.beginPath();cx.moveTo(mx,py1);for(let i=1;i<=8;i++){ph2+=dt*hr/480;y1=Hh*.42-ecg((ph2%1)*60/hr/.36)*Hh*.36;cx.lineTo(mx+(nx-mx)*i/8,y1)}cx.stroke();
-  cx.strokeStyle='#ffd166';cx.beginPath();cx.moveTo(mx,py2);cx.lineTo(nx,y2);cx.stroke();mx=nx;py1=y1;py2=y2;if(mx>W){mx=0;cx.clearRect(0,0,W*.05,Hh)}}
- if((now/250|0)!=((now-dt*1000)/250|0)){$('vHR').textContent=Math.round(hr);$('vSP').textContent=Math.round(spo2);$('vSP').style.color=spo2<80?'#ff6b6b':'#5cc8ff';
+ const V=vitals(s,t,dt),hr=monitor(t,V.hr,rs);
+ if(t-rhythm.updated>=.15||rhythm.updated<0||Number($('vHR').textContent)!==Math.round(hr)){rhythm.updated=t;$('vHR').textContent=Math.round(hr);$('vSP').textContent=Math.round(spo2);$('vSP').style.color=spo2<80?'#ff6b6b':'#5cc8ff';
   $('vRR').textContent=V.rr;$('vRL').textContent='resp /min · '+V.pat;
   $('vHL').textContent=quiz&&!quiz.checked?'heart rate /min':s.hr==3?'heart rate · variable':s.hr==2?'heart rate · bradycardia':hr>160?'heart rate · tachycardia':'heart rate /min';$('cap').innerHTML=caption(s,tau)}
  requestAnimationFrame(frame)}
@@ -1132,4 +1191,5 @@ faceAtlas.decode().then(()=>{prepareFaces();hot?.ready?hot.ready(start):start(ho
 </script>
 </body>
 </html>
+
 

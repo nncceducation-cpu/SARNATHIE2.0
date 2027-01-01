@@ -125,7 +125,7 @@ for(const [tone,state,scarf,limit,range] of [
  [0,scenario('hyper'),200,95,[201,217]],
  [1,{loc:2,v:{post:'distal'},act:2,post:2,resp:2,suck:2},215,140,[179,196]],
  [2,{loc:3,v:{post:'frog'},act:3,post:2,resp:3},226,178,[147,163]],
- [3,{loc:3,v:{post:'decer'},act:3,post:3,resp:3},155,45,[365,401]]
+ [3,{loc:3,v:{post:'decer'},act:3,post:3,resp:3},155,null,[365,401]]
 ]){
  const m=model(html),fps=60;
  let last=null,crossings=0,stableKnee;
@@ -155,8 +155,9 @@ for(const [tone,state,scarf,limit,range] of [
   if(t>=6.70&&t<=8.83){
    stableKnee=stableKnee||L.k3;
    assert(len(minus(stableKnee,L.k3))<1e-5,'Thigh moving during knee extension'+at);
-   assert(close(angle(shin,forward),82),'Ankle did not follow shin'+at);
-   if(t>=7.71&&t<=8.12)assert(close(joint,limit,.00001),'Popliteal endpoint'+at)
+   if(tone===3){assert(L.heel[1]>360&&joint>154,'Rigid leg forced into flexion'+at)}
+   else assert(close(angle(shin,forward),82),'Ankle did not follow shin'+at);
+   if(tone!==3&&t>=7.71&&t<=8.12)assert(close(joint,limit,.00001),'Popliteal endpoint'+at)
   }
   if(t>=10&&L.heel[1]<243){
    assert(tone!==3&&joint>179.99,'Bent knee past the navel'+at);
